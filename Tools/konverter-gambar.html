@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konverter & Rename Gambar</title>
+<style>
+:root{--bg:#eceff4;--ink:#172033;--muted:#5d6a82;--line:#cfd6e2;--panel:#fff;--acc:#2b59e0;--acc2:#e8eefc;--bad:#c62f2f;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:1.5rem;margin:0 0 2px}
+.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+#drop{display:block;border:2px dashed var(--acc);background:var(--acc2);border-radius:10px;padding:28px 14px;text-align:center;cursor:pointer;margin-bottom:14px}
+#drop.over{background:#d5e0fb}
+#drop b{font-size:1.05rem}
+#drop input{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+input,select,button{font:inherit}
+input[type=text],input[type=number],select{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%}
+input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff}
+input[type=range]{width:100%}
+.hint{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+.hint code{background:var(--bg);padding:1px 5px;border-radius:4px;color:var(--ink)}
+button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .sp{flex:1}
+ul{list-style:none;margin:0;padding:0}
+li.row{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#fff}
+li.row.dragging{opacity:.4}
+li.row.before{box-shadow:0 -3px 0 var(--acc)}
+li.row.after{box-shadow:0 3px 0 var(--acc)}
+li.row.err{border-color:var(--bad)}
+.h{cursor:grab;color:var(--muted);user-select:none;font-size:1.2rem;padding:0 2px}
+.th{width:52px;height:52px;object-fit:cover;border-radius:6px;background:var(--bg);flex:none}
+.info{flex:1;min-width:0}
+.info .o{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info .nn{font-weight:600;overflow-wrap:anywhere}
+.info .m{font-size:.78rem;color:var(--muted)}
+.ctl{display:flex;gap:4px;flex:none}
+.ctl button{padding:4px 8px}
+.empty{text-align:center;color:var(--muted);padding:18px}
+#status{color:var(--muted);font-size:.9rem}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Konverter & Rename Gambar</h1>
+<p class="sub">Berjalan penuh di perangkatmu. Tidak ada gambar yang diunggah, dan bisa dipakai tanpa internet.</p>
+
+<label id="drop"><input id="pick" type="file" accept="image/*" multiple>
+<b>Seret gambar ke sini</b><br>atau ketuk untuk memilih (bisa banyak sekaligus)</label>
+
+<section class="panel">
+<h2>Konversi</h2>
+<div class="grid">
+<label class="f">Format keluaran
+<select id="fmt">
+<option value="orig">Tetap (hanya ganti nama)</option>
+<option value="jpg">JPG</option>
+<option value="png">PNG</option>
+<option value="webp">WebP</option>
+<option value="avif" class="hide" id="optAvif">AVIF</option>
+</select></label>
+<label class="f">Kualitas: <span id="qv">85</span>%
+<input id="q" type="range" min="10" max="100" value="85"></label>
+<label class="f">Lebar maksimal (px)
+<input id="mw" type="number" min="1" placeholder="Ukuran asli"></label>
+<label class="f">Warna latar (untuk JPG)
+<input id="bg" type="color" value="#ffffff"></label>
+</div>
+</section>
+
+<section class="panel">
+<h2>Ganti nama</h2>
+<div class="grid">
+<label class="f">Cara
+<select id="mode">
+<option value="none">Pakai nama asli</option>
+<option value="pola">Pola nama baru</option>
+<option value="cari">Cari & ganti (wildcard)</option>
+</select></label>
+<label class="f m-pola">Pola
+<input id="pat" type="text" value="foto_###" autocomplete="off"></label>
+<label class="f m-pola">Mulai dari nomor
+<input id="start" type="number" value="1" min="0"></label>
+<label class="f m-cari hide">Cari
+<input id="find" type="text" placeholder="IMG_*_edit" autocomplete="off"></label>
+<label class="f m-cari hide">Ganti dengan
+<input id="rep" type="text" placeholder="Liburan_$1" autocomplete="off"></label>
+</div>
+<p class="hint m-pola"><code>*</code> = nama asli, <code>#</code> = nomor urut (<code>###</code> jadi 001, 002, …), <code>{tgl}</code> = tanggal hari ini. Contoh: <code>bali_###_*</code></p>
+<p class="hint m-cari hide"><code>*</code> cocok dengan teks apa saja, <code>?</code> satu karakter. Tiap wildcard bisa dipanggil di kolom ganti sebagai <code>$1</code>, <code>$2</code>, dst. Contoh: cari <code>IMG_*_edit</code>, ganti <code>Liburan_$1</code>. Nomor urut mengikuti susunan daftar di bawah.</p>
+</section>
+
+<section class="panel">
+<div class="bar">
+<h2 style="margin:0" id="count">Daftar file (0)</h2><span class="sp"></span>
+<button id="sort">Urut A–Z</button>
+<button id="rev">Balik urutan</button>
+<button id="clear">Kosongkan</button>
+</div>
+<ul id="list"></ul>
+<p class="hint">Seret ikon ⠿ untuk mengubah urutan, atau pakai tombol ▲ ▼ di layar sentuh. Urutan menentukan nomor saat ganti nama.</p>
+</section>
+
+<div class="bar">
+<button class="pri" id="zip" disabled>Unduh semua (ZIP)</button>
+<button id="sep" disabled>Unduh satu per satu</button>
+<span id="status"></span>
+</div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const FM={jpg:['image/jpeg','jpg'],png:['image/png','png'],webp:['image/webp','webp'],avif:['image/avif','avif']};
+const nf=new Intl.NumberFormat('id-ID',{maximumFractionDigits:1});
+let files=[],uid=0,dragId=null;
+
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const size=n=>n>=1048576?nf.format(n/1048576)+' MB':nf.format(n/1024)+' KB';
+
+// cek format yang bisa di-encode browser
+['webp','avif'].forEach(k=>{
+  const c=document.createElement('canvas');c.width=c.height=1;
+  c.toBlob(b=>{
+    const ok=b&&b.type===FM[k][0];
+    if(k==='avif'&&ok)$('#optAvif').classList.remove('hide');
+    if(k==='webp'&&!ok)[...$('#fmt').options].find(o=>o.value==='webp').remove();
+  },FM[k][0]);
+});
+
+function addFiles(list){
+  for(const f of list){
+    if(!f.type.startsWith('image/'))continue;
+    const i=f.name.lastIndexOf('.');
+    const e={id:++uid,file:f,base:i>0?f.name.slice(0,i):f.name,ext:i>0?f.name.slice(i+1).toLowerCase():'',url:URL.createObjectURL(f),w:0,h:0,err:false};
+    e.img=new Image();
+    e.img.onload=()=>{e.w=e.img.naturalWidth;e.h=e.img.naturalHeight;render()};
+    e.img.onerror=()=>{e.err=true;render()};
+    e.img.src=e.url;
+    files.push(e);
+  }
+  render();
+}
+
+function outExt(e){const f=$('#fmt').value;return f==='orig'?e.ext:FM[f][1]}
+function clean(s){return s.replace(/[\\\/:*?"<>|]/g,'_').trim()||'file'}
+
+function names(){
+  const mode=$('#mode').value,pat=$('#pat').value,start=parseInt($('#start').value)||0;
+  const find=$('#find').value,rep=$('#rep').value;
+  const d=new Date(),tgl=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  let re=null;
+  if(mode==='cari'&&find){
+    const src=find.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'(.*?)').replace(/\?/g,'(.)');
+    try{re=new RegExp(src)}catch(_){}
+  }
+  const used=new Set();
+  return files.map((e,i)=>{
+    let b=e.base;
+    if(mode==='pola'&&pat){
+      b=pat.replace(/(#+)|\*|\{tgl\}/g,(m,h)=>h?String(start+i).padStart(h.length,'0'):m==='*'?e.base:tgl);
+    }else if(mode==='cari'&&re){
+      b=e.base.replace(re,rep);
+    }
+    b=clean(b);
+    const x=outExt(e),ext=x?'.'+x:'';
+    let n=b+ext,k=2;
+    while(used.has(n.toLowerCase()))n=b+' ('+k++ +')'+ext;
+    used.add(n.toLowerCase());
+    return n;
+  });
+}
+
+function render(){
+  const ns=names();
+  $('#count').textContent='Daftar file ('+files.length+')';
+  $('#list').innerHTML=files.length?files.map((e,i)=>`
+<li class="row${e.err?' err':''}" draggable="true" data-id="${e.id}">
+<span class="h" title="Seret untuk mengubah urutan">⠿</span>
+<img class="th" src="${e.url}" alt="">
+<div class="info"><div class="o">${esc(e.file.name)}</div><div class="nn">${esc(ns[i])}</div>
+<div class="m">${e.err?'Format tidak bisa dibaca browser, akan dilewati':(e.w?e.w+'×'+e.h+' · ':'')+size(e.file.size)}</div></div>
+<div class="ctl"><button data-a="up" aria-label="Naik">▲</button><button data-a="dn" aria-label="Turun">▼</button><button data-a="rm" aria-label="Hapus">✕</button></div>
+</li>`).join(''):'<li class="empty">Belum ada gambar. Seret atau pilih file di atas.</li>';
+  $('#zip').disabled=$('#sep').disabled=!files.length;
+}
+function updateNames(){
+  const ns=names();
+  document.querySelectorAll('#list .nn').forEach((el,i)=>el.textContent=ns[i]);
+}
+
+// daftar: tombol & drag
+const list=$('#list');
+list.addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-a]');if(!b)return;
+  const id=+b.closest('li').dataset.id,i=files.findIndex(f=>f.id===id),a=b.dataset.a;
+  if(a==='rm'){URL.revokeObjectURL(files[i].url);files.splice(i,1)}
+  else{const j=a==='up'?i-1:i+1;if(j<0||j>=files.length)return;[files[i],files[j]]=[files[j],files[i]]}
+  render();
+});
+list.addEventListener('dragstart',ev=>{const li=ev.target.closest('li.row');if(!li)return;dragId=+li.dataset.id;li.classList.add('dragging');ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain','x')});
+list.addEventListener('dragover',ev=>{
+  if(dragId===null)return;ev.preventDefault();
+  const li=ev.target.closest('li.row');
+  list.querySelectorAll('.before,.after').forEach(x=>x.classList.remove('before','after'));
+  if(li){const r=li.getBoundingClientRect();li.classList.add(ev.clientY<r.top+r.height/2?'before':'after')}
+});
+list.addEventListener('drop',ev=>{
+  if(dragId===null)return;ev.preventDefault();ev.stopPropagation();
+  const li=ev.target.closest('li.row');
+  if(li&&+li.dataset.id!==dragId){
+    const r=li.getBoundingClientRect(),after=ev.clientY>=r.top+r.height/2;
+    const from=files.findIndex(f=>f.id===dragId),[m]=files.splice(from,1);
+    let to=files.findIndex(f=>f.id===+li.dataset.id);
+    files.splice(after?to+1:to,0,m);
+  }
+  dragId=null;render();
+});
+list.addEventListener('dragend',()=>{dragId=null;render()});
+
+$('#sort').onclick=()=>{files.sort((a,b)=>a.file.name.localeCompare(b.file.name,'id',{numeric:true,sensitivity:'base'}));render()};
+$('#rev').onclick=()=>{files.reverse();render()};
+$('#clear').onclick=()=>{files.forEach(f=>URL.revokeObjectURL(f.url));files=[];render()};
+
+// input file & drop zone
+$('#pick').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{if(dragId!==null)return;e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,()=>dz.classList.remove('over')));
+dz.addEventListener('drop',e=>{if(dragId!==null)return;e.preventDefault();addFiles(e.dataTransfer.files)});
+window.addEventListener('dragover',e=>{if(dragId===null)e.preventDefault()});
+window.addEventListener('drop',e=>{if(dragId===null){e.preventDefault();addFiles(e.dataTransfer.files)}});
+
+// pengaturan
+function syncUI(){
+  const m=$('#mode').value,f=$('#fmt').value;
+  document.querySelectorAll('.m-pola').forEach(x=>x.classList.toggle('hide',m!=='pola'));
+  document.querySelectorAll('.m-cari').forEach(x=>x.classList.toggle('hide',m!=='cari'));
+  $('#q').disabled=!(f==='jpg'||f==='webp'||f==='avif');
+  $('#qv').textContent=$('#q').value;
+}
+['mode','pat','start','find','rep','fmt'].forEach(id=>$('#'+id).addEventListener('input',()=>{syncUI();updateNames()}));
+$('#q').addEventListener('input',syncUI);
+syncUI();
+
+// konversi
+function convert(e){
+  const f=$('#fmt').value;
+  if(f==='orig')return Promise.resolve(e.file);
+  let w=e.w,h=e.h;const mw=parseInt($('#mw').value);
+  if(mw>0&&w>mw){h=Math.round(h*mw/w);w=mw}
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');
+  if(f==='jpg'){x.fillStyle=$('#bg').value;x.fillRect(0,0,w,h)}
+  x.drawImage(e.img,0,0,w,h);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('gagal')),FM[f][0],$('#q').value/100));
+}
+
+async function processAll(){
+  const ns=names(),out=[];let fail=0;
+  for(let i=0;i<files.length;i++){
+    $('#status').textContent='Memproses '+(i+1)+' dari '+files.length+'…';
+    if(files[i].err){fail++;continue}
+    try{out.push({name:ns[i],blob:await convert(files[i])})}catch(_){fail++}
+    await new Promise(r=>setTimeout(r));
+  }
+  $('#status').textContent=fail?fail+' file dilewati (tidak bisa diproses).':'';
+  return out;
+}
+
+function save(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+// ZIP sederhana (tanpa kompresi)
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return ~c>>>0};
+async function makeZip(items){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const it of items){
+    const nm=enc.encode(it.name),data=new Uint8Array(await it.blob.arrayBuffer()),crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,nm.length,true);
+    parts.push(lh.buffer,nm,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cd.push(ch.buffer,nm);
+    off+=30+nm.length+data.length;
+  }
+  const cdSize=cd.reduce((s,p)=>s+(p.byteLength??p.length),0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,items.length,true);end.setUint16(10,items.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cd,end.buffer],{type:'application/zip'});
+}
+
+async function run(fn){
+  $('#zip').disabled=$('#sep').disabled=true;
+  try{await fn()}finally{$('#zip').disabled=$('#sep').disabled=!files.length}
+}
+$('#zip').onclick=()=>run(async()=>{
+  const out=await processAll();if(!out.length)return;
+  save(await makeZip(out),'gambar-'+Date.now()+'.zip');
+});
+$('#sep').onclick=()=>run(async()=>{
+  const out=await processAll();
+  for(const o of out){save(o.blob,o.name);await new Promise(r=>setTimeout(r,250))}
+});
+render();
+</script>
+</body>
+</html>
