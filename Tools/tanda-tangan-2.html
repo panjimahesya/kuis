@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pembuat Tanda Tangan</title>
+<style>
+:root{--bg:#e8ecf2;--panel:#fff;--ink:#14213d;--muted:#5b6678;--line:#cfd6e2;--acc:#2b4acb;--acc2:#1d378f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:1000px;margin:0 auto;padding:14px}
+h1{margin:0 0 10px;font:600 26px/1.15 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.safe{display:flex;gap:10px;background:#e3f3ea;border:1px solid #a9d6bc;color:#17432b;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:14px}
+.safe svg{flex:none;margin-top:1px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.stage.full{position:fixed;inset:0;z-index:50;border:0;border-radius:0;background:var(--bg);padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
+.stage.full .pad{flex:1;min-height:0;aspect-ratio:auto}
+.stage.full .bar{overflow:auto;max-height:34vh}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+.bar+.bar{border-top:1px solid var(--line);padding-top:10px}
+.c{display:flex;flex-direction:column;gap:2px;flex:1 1 118px;min-width:108px;font-size:13px}
+.h{display:flex;justify-content:space-between;gap:6px;color:var(--muted)}
+.h label{display:flex;gap:5px;align-items:center}
+.c input[type=range]{width:100%;margin:0;min-height:26px;accent-color:var(--acc)}
+.c input[type=checkbox]{accent-color:var(--acc);margin:0}
+select{font:inherit;font-size:13px;min-height:34px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:#fff;color:var(--ink)}
+.btn{min-height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.pri:hover:not(:disabled){background:var(--acc2)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7d93f0;outline-offset:2px}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.sws{display:flex;gap:6px;align-items:center}
+.sws button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sws button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+input[type=color]{width:34px;height:30px;border:1px solid var(--line);border-radius:8px;padding:1px;background:#fff}
+.pad{position:relative;aspect-ratio:700/330;min-height:190px;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+background:#fff linear-gradient(to bottom,transparent calc(72% - 1px),#c3cde0 calc(72% - 1px),#c3cde0 72%,transparent 72%)}
+.pad::before{content:"\00d7";position:absolute;left:3%;top:72%;transform:translateY(-105%);font:26px/1 Georgia,serif;color:#9fb0cf;pointer-events:none}
+.hint{position:absolute;inset:0;display:grid;place-items:center;color:#9aa6bb;pointer-events:none;font:italic 20px "Iowan Old Style",Georgia,serif}
+.pad.has .hint{display:none}
+.chip{position:absolute;left:8px;top:8px;background:var(--acc);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;pointer-events:none;display:none}
+.pad.sel .chip{display:block}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.info{width:100%;font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.toast.on{opacity:1}
+footer{margin-top:12px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Pembuat Tanda Tangan</h1>
+  <div class="safe" role="note">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    <span><b>Aman dan offline.</b> Semua proses berjalan di perangkat Anda. Tanda tangan tidak dikirim dan tidak disimpan di server mana pun, dan hilang saat halaman ditutup. Unduh dulu jika ingin menyimpannya.</span>
+  </div>
+
+  <section class="stage" id="stage" aria-label="Area tanda tangan">
+    <div class="bar">
+      <div class="grp">
+        <button class="btn" id="undo" disabled>Urungkan</button>
+        <button class="btn" id="redo" disabled>Ulangi</button>
+        <button class="btn" id="clear" disabled>Hapus</button>
+      </div>
+      <div class="sws" id="sws" role="group" aria-label="Warna tinta">
+        <button style="background:#14213d" data-c="#14213d" aria-label="Biru tua" aria-pressed="true"></button>
+        <button style="background:#000" data-c="#000000" aria-label="Hitam" aria-pressed="false"></button>
+        <button style="background:#1f4fd8" data-c="#1f4fd8" aria-label="Biru tinta" aria-pressed="false"></button>
+        <button style="background:#7a1f2b" data-c="#7a1f2b" aria-label="Merah marun" aria-pressed="false"></button>
+        <input type="color" id="cc" value="#14213d" aria-label="Warna lain">
+      </div>
+      <label class="c"><span class="h">Ketebalan <output id="o_w"></output></span><input type="range" id="w" min="1" max="14" step="0.5" value="4" data-u=" px"></label>
+      <label class="c"><span class="h">Tebal-tipis (kecepatan) <output id="o_sv"></output></span><input type="range" id="sv" min="0" max="100" value="40" data-u="%"></label>
+      <button class="btn" id="zoom">Perbesar</button>
+    </div>
+
+    <div class="pad" id="pad">
+      <div class="hint">Tanda tangani di sini</div>
+      <div class="chip">Seret untuk memilih area unduhan</div>
+      <canvas id="cv" aria-label="Kanvas tanda tangan"></canvas>
+    </div>
+
+    <div class="bar">
+      <label class="c"><span class="h">Ujung lancip</span>
+        <select id="tm"><option value="none">Tanpa</option><option value="both" selected>Kedua sisi</option><option value="start">Awal saja</option><option value="end">Akhir saja</option></select></label>
+      <label class="c"><span class="h">Panjang lancip <output id="o_tl"></output></span><input type="range" id="tl" min="10" max="150" value="60" data-u=" px"></label>
+      <label class="c"><span class="h">Mengembang <output id="o_sw"></output></span><input type="range" id="sw" min="0" max="100" value="30" data-u="%"></label>
+      <label class="c"><span class="h">Posisi mengembang</span>
+        <select id="sx"><option value="mid" selected>Bagian tengah</option><option value="press">Area tekanan tinggi</option><option value="both">Keduanya</option></select></label>
+      <label class="c"><span class="h">Gaya</span>
+        <select id="st"><option value="plain" selected>Standar</option><option value="elegant">Elegan</option></select></label>
+      <label class="c"><span class="h">Kontras tebal-tipis <output id="o_ct"></output></span><input type="range" id="ct" min="0" max="100" value="60" data-u="%" disabled></label>
+      <label class="c"><span class="h">Perbaikan garis <output id="o_sm"></output></span><input type="range" id="sm" min="0" max="100" value="50" data-u="%"></label>
+      <label class="c"><span class="h"><label><input type="checkbox" id="delay"> Delay</label><output id="o_dl"></output></span><input type="range" id="dl" min="0" max="500" step="10" value="120" data-u=" ms" disabled></label>
+    </div>
+
+    <div class="bar">
+      <button class="btn" id="mSel" aria-pressed="false">Pilih area</button>
+      <button class="btn" id="fit">Pas ke tanda tangan</button>
+      <button class="btn" id="noSel" disabled>Reset area</button>
+      <label class="c" style="flex:0 0 96px;min-width:90px"><span class="h">Ukuran</span>
+        <select id="scale"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></label>
+      <label class="c" style="flex:0 0 64px;min-width:60px"><span class="h">Latar JPG</span><input type="color" id="bg" value="#ffffff"></label>
+      <span class="sp"></span>
+      <button class="btn pri" id="dPng">PNG transparan</button>
+      <button class="btn pri" id="dJpg">JPG</button>
+      <div class="info" id="info"></div>
+    </div>
+  </section>
+  <footer>Dibuat dengan HTML dan JavaScript murni, tanpa pustaka luar. Bisa dipakai tanpa internet.</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const pad=$('#pad'),cv=$('#cv'),g=cv.getContext('2d'),stage=$('#stage');
+const DPR=Math.min(3,Math.max(2,Math.ceil(window.devicePixelRatio||1)));
+let W=Math.round(pad.clientWidth)||700,H=Math.round(pad.clientHeight)||320;
+cv.width=W*DPR;cv.height=H*DPR;
+const S={w:4,sv:40,tl:60,sm:50,sw:30,dl:120,tm:'both',sx:'mid',st:'plain',ct:60,delay:false,color:'#14213d'};
+let strokes=[],redo=[],cur=null,sel=null,mode='draw',pid=null,pen,queue=[],last,ending=false,frames=0,raf=0,selA=null,tt=0,pend=null;
+const K=()=>W/700;
+
+/* ---------- render ---------- */
+function paint(c,pts,fx){
+  c.fillStyle=S.color;c.beginPath();
+  const n=pts.length;
+  if(n===1){const p=pts[0],r=Math.max(.3,p.w/2*(fx&&S.tm!=='none'?.6:1));c.moveTo(p.x+r,p.y);c.arc(p.x,p.y,r,0,7);c.fill();return}
+  const L=[0];for(let i=1;i<n;i++)L[i]=L[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+  const T=L[n-1]||1,tl=Math.max(1,Math.min(S.tl*K(),S.tm==='both'?T/2:T)),A=S.sw/100*1.2;
+  for(let i=1;i<n;i++){
+    const a=pts[i-1],b=pts[i],d=L[i]-L[i-1];
+    const j0=Math.max(0,i-3),j1=Math.min(n-1,i+2),ang=Math.atan2(pts[j1].y-pts[j0].y,pts[j1].x-pts[j0].x);
+    const steps=Math.max(1,Math.ceil(d/Math.max(.5,Math.min(a.w,b.w)*.25)));
+    for(let k=(i===1?0:1);k<=steps;k++){
+      const t=k/steps,s=L[i-1]+d*t;let w=a.w+(b.w-a.w)*t;
+      if(fx){
+        if(S.st==='elegant'){const c=S.ct/100*.85;w*=1-c+c*Math.abs(Math.sin(ang-.7))}
+        if(A>0){
+          const mid=Math.sin(Math.PI*s/T),pp=a.p+(b.p-a.p)*t;
+          const pr=Math.max(0,(pp-.45)/.55)*Math.min(1,mid*3);
+          w*=1+A*(S.sx==='mid'?mid:S.sx==='press'?pr:Math.max(mid,pr));
+        }
+        let u=1;
+        if(S.tm==='both'||S.tm==='start')u=Math.min(u,s/tl);
+        if(S.tm==='both'||S.tm==='end')u=Math.min(u,(T-s)/tl);
+        w*=Math.sin(Math.max(0,Math.min(1,u))*Math.PI/2);
+      }
+      const r=Math.max(.15,w/2),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
+      c.moveTo(x+r,y);c.arc(x,y,r,0,7);
+    }
+  }
+  c.fill();
+}
+function refine(pts,lv){
+  let p=Math.round(lv/100*6);
+  while(p-->0&&pts.length>2){
+    const o=[pts[0]];
+    for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];
+      o.push({x:a.x*.25+b.x*.5+c.x*.25,y:a.y*.25+b.y*.5+c.y*.25,w:a.w*.25+b.w*.5+c.w*.25,p:a.p*.25+b.p*.5+c.p*.25})}
+    o.push(pts[pts.length-1]);pts=o;
+  }
+  return pts;
+}
+function redraw(){
+  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+  strokes.forEach(s=>paint(g,s.pts,true));
+  if(cur)paint(g,cur.pts,false);
+  if(sel&&sel.w>0){
+    g.save();g.fillStyle='rgba(20,33,61,.16)';g.beginPath();g.rect(0,0,W,H);g.rect(sel.x,sel.y,sel.w,sel.h);g.fill('evenodd');
+    g.strokeStyle='#2b4acb';g.lineWidth=1.5;g.setLineDash([6,4]);g.strokeRect(sel.x,sel.y,sel.w,sel.h);g.restore();
+  }
+}
+/* ukuran kanvas berubah (popup / ubah jendela): skala semua goresan */
+function fit(nw,nh){
+  if(!nw||!nh||(nw===W&&nh===H))return;
+  const s=Math.min(nw/W,nh/H),ox=(nw-W*s)/2,oy=(nh-H*s)/2;
+  const tf=p=>{p.x=p.x*s+ox;p.y=p.y*s+oy;p.w*=s};
+  strokes.forEach(st=>st.pts.forEach(tf));redo.forEach(st=>st.pts.forEach(tf));
+  if(sel){sel.x=sel.x*s+ox;sel.y=sel.y*s+oy;sel.w*=s;sel.h*=s}
+  W=nw;H=nh;cv.width=W*DPR;cv.height=H*DPR;redraw();sync();
+}
+function applyPend(){if(pend){const a=pend;pend=null;fit(a[0],a[1])}}
+new ResizeObserver(()=>{const a=[Math.round(pad.clientWidth),Math.round(pad.clientHeight)];if(cur||pid!==null)pend=a;else fit(a[0],a[1])}).observe(pad);
+
+/* ---------- menggambar ---------- */
+const wf=pr=>pr==null?1:.35+1.1*pr;
+const prs=e=>(e.pointerType==='pen'&&e.pressure>0)?e.pressure:null;
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function begin(p,e){
+  if(cur){cancelAnimationFrame(raf);raf=0;finish()}
+  const pr=prs(e),w0=S.w*K()*wf(pr);
+  cur={pts:[{x:p.x,y:p.y,w:w0,p:pr==null?.5:pr}]};queue=[];ending=false;frames=0;redo=[];
+  pen={x:p.x,y:p.y,vx:0,vy:0,w:w0,p:pr==null?.5:pr};last={x:p.x,y:p.y,pr};
+  g.setTransform(DPR,0,0,DPR,0,0);paint(g,cur.pts,false);
+  sync();raf=requestAnimationFrame(tick);
+}
+function tick(){
+  raf=0;if(!cur)return;
+  const now=performance.now(),dl=S.delay?S.dl:0;
+  while(queue.length&&queue[0].t<=now-dl)last=queue.shift();
+  const a=1-S.sm/100*.88;
+  pen.vx=(last.x-pen.x)*a;pen.vy=(last.y-pen.y)*a;pen.x+=pen.vx;pen.y+=pen.vy;
+  const sp=Math.hypot(pen.vx,pen.vy),prev=cur.pts[cur.pts.length-1];
+  if(Math.hypot(pen.x-prev.x,pen.y-prev.y)>=.7){
+    const f=Math.min(1,sp/12),tw=Math.max(.6,S.w*K()*wf(last.pr)*(1-S.sv/100*.75*f));
+    pen.w+=(tw-pen.w)*.25;pen.p+=((last.pr==null?1-f:last.pr)-pen.p)*.15;
+    const pt={x:pen.x,y:pen.y,w:pen.w,p:pen.p};cur.pts.push(pt);
+    g.setTransform(DPR,0,0,DPR,0,0);paint(g,[prev,pt],false);
+  }
+  if(ending){
+    frames++;
+    if((!queue.length&&Math.hypot(last.x-pen.x,last.y-pen.y)<.5&&sp<.4)||frames>90){finish();return}
+  }
+  raf=requestAnimationFrame(tick);
+}
+function finish(){
+  if(cur){
+    const p=refine(cur.pts,S.sm);let mn=1e9,mx=-1e9;
+    p.forEach(q=>{mn=Math.min(mn,q.p);mx=Math.max(mx,q.p)});
+    if(mx-mn>.05)p.forEach(q=>q.p=(q.p-mn)/(mx-mn));
+    cur.pts=p;strokes.push(cur);
+  }
+  cur=null;queue=[];ending=false;applyPend();sync();redraw();
+}
+
+/* ---------- pointer ---------- */
+const clampP=p=>({x:Math.max(0,Math.min(W,p.x)),y:Math.max(0,Math.min(H,p.y))});
+const norm=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)});
+cv.addEventListener('pointerdown',e=>{
+  if(pid!==null||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();pid=e.pointerId;cv.setPointerCapture(pid);
+  const p=pos(e);
+  if(mode==='select'){selA=clampP(p);sel=null;redraw();return}
+  begin(p,e);
+});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerId!==pid)return;
+  if(mode==='select'){sel=norm(selA,clampP(pos(e)));redraw();return}
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  (evs.length?evs:[e]).forEach(ev=>queue.push({...pos(ev),t:performance.now(),pr:prs(ev)}));
+});
+const up=e=>{
+  if(e.pointerId!==pid)return;pid=null;
+  if(mode==='select'){
+    if(sel&&(sel.w<8||sel.h<8))sel=null;
+    else if(sel)setMode('draw');
+    applyPend();redraw();sync();return;
+  }
+  ending=true;
+};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- kontrol ---------- */
+document.querySelectorAll('input[type=range]').forEach(r=>{
+  const o=$('#o_'+r.id),u=r.dataset.u||'';
+  const f=()=>{S[r.id]=+r.value;o.textContent=(+r.value).toLocaleString('id-ID')+u;if(!cur)redraw()};
+  r.addEventListener('input',f);f();
+});
+['tm','sx'].forEach(id=>$('#'+id).onchange=e=>{S[id]=e.target.value;$('#tl').disabled=S.tm==='none';redraw()});
+function setR(id,v){const r=$('#'+id);r.value=v;r.dispatchEvent(new Event('input'))}
+$('#st').onchange=e=>{
+  S.st=e.target.value;const el=S.st==='elegant';$('#ct').disabled=!el;
+  if(el){setR('sm',70);setR('sw',35);setR('sv',55);setR('tl',80);S.tm='both';$('#tm').value='both';$('#tl').disabled=false}
+  redraw();
+};
+$('#delay').onchange=e=>{S.delay=e.target.checked;$('#dl').disabled=!S.delay};
+function setColor(c){S.color=c;$('#cc').value=c;
+  document.querySelectorAll('#sws button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));redraw()}
+document.querySelectorAll('#sws button').forEach(b=>b.onclick=()=>setColor(b.dataset.c));
+$('#cc').oninput=e=>setColor(e.target.value);
+function setMode(m){mode=m;$('#mSel').setAttribute('aria-pressed',m==='select');pad.classList.toggle('sel',m==='select')}
+$('#mSel').onclick=()=>setMode(mode==='select'?'draw':'select');
+$('#undo').onclick=()=>{if(cur||!strokes.length)return;redo.push(strokes.pop());sync();redraw()};
+$('#redo').onclick=()=>{if(cur||!redo.length)return;strokes.push(redo.pop());sync();redraw()};
+$('#clear').onclick=()=>{if(cur||!strokes.length)return;redo=strokes.slice().reverse();strokes=[];sync();redraw();toast('Dihapus. Tekan Ulangi untuk mengembalikan.')};
+$('#noSel').onclick=()=>{sel=null;sync();redraw()};
+$('#fit').onclick=()=>{
+  if(!strokes.length)return toast('Gambar tanda tangan dulu.');
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  strokes.forEach(s=>s.pts.forEach(p=>{const r=p.w/2*(1+S.sw/100*1.2)+1;x0=Math.min(x0,p.x-r);y0=Math.min(y0,p.y-r);x1=Math.max(x1,p.x+r);y1=Math.max(y1,p.y+r)}));
+  const pd=10*K();x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(W,x1+pd);y1=Math.min(H,y1+pd);
+  sel={x:x0,y:y0,w:x1-x0,h:y1-y0};sync();redraw();
+};
+function zoom(on){
+  stage.classList.toggle('full',on);document.body.style.overflow=on?'hidden':'';
+  $('#zoom').textContent=on?'Tutup':'Perbesar';
+}
+$('#zoom').onclick=()=>zoom(!stage.classList.contains('full'));
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&stage.classList.contains('full')){zoom(false);return}
+  if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();$('#undo').click()}
+  else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();$('#redo').click()}
+});
+$('#scale').onchange=sync;
+function sync(){
+  $('#undo').disabled=!strokes.length||!!cur;$('#redo').disabled=!redo.length||!!cur;
+  $('#clear').disabled=!strokes.length||!!cur;$('#noSel').disabled=!sel;
+  pad.classList.toggle('has',strokes.length>0||!!cur);
+  const r=sel||{w:W,h:H},sc=+$('#scale').value;
+  $('#info').textContent=(sel?'Area terpilih. ':'Tanpa pilihan: seluruh kanvas diunduh. ')+'Hasil '+Math.round(r.w*sc)+' × '+Math.round(r.h*sc)+' px.';
+}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+
+/* ---------- unduh ---------- */
+function save(kind){
+  if(!strokes.length||cur)return toast('Gambar tanda tangan dulu.');
+  const r=sel||{x:0,y:0,w:W,h:H},sc=+$('#scale').value;
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*sc));c.height=Math.max(1,Math.round(r.h*sc));
+  const x=c.getContext('2d');
+  if(kind==='jpg'){x.fillStyle=$('#bg').value;x.fillRect(0,0,c.width,c.height)}
+  x.setTransform(sc,0,0,sc,-r.x*sc,-r.y*sc);
+  strokes.forEach(s=>paint(x,s.pts,true));
+  c.toBlob(b=>{
+    if(!b)return toast('Gagal membuat gambar.');
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='tanda-tangan.'+(kind==='png'?'png':'jpg');
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+    toast(kind==='png'?'PNG transparan diunduh.':'JPG diunduh.');
+  },kind==='png'?'image/png':'image/jpeg',.95);
+}
+$('#dPng').onclick=()=>save('png');$('#dJpg').onclick=()=>save('jpg');
+sync();redraw();
+})();
+</script>
+</body>
+</html>
