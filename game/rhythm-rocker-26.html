@@ -45,6 +45,7 @@ select,input[type=range]{accent-color:#ffb020}select{background:#1c1c36;color:#f
 #lpc h3{margin:0 0 4px;font-size:17px;color:#ffb020}#lpc .r{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#lpc .r button{flex:1 1 40%;padding:12px 8px}
 #lpc input[type=text],#lpc textarea{width:100%;background:#0f0f24;color:#f3efe6;border:1px solid #3a3a66;border-radius:6px;padding:9px;font:14px system-ui}#lpc textarea{height:150px;resize:vertical}
 .lr{display:block;width:100%;text-align:left;background:#26264a;color:#f3efe6;margin:6px 0;padding:10px;font-weight:400;font-size:13px}.lr b{display:block;font-size:14px}
+#nsw{position:fixed;inset:0;z-index:40;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui}#nsv{width:100%;max-height:72vh;object-fit:cover}
 </style></head><body>
 <div id="bg"></div><div id="vb"><video id="vf" muted playsinline></video></div><div id="fpc"></div>
 <button id="fs" onclick="fs()">Fullscreen</button>
@@ -76,6 +77,7 @@ select,input[type=range]{accent-color:#ffb020}select{background:#1c1c36;color:#f
 <div id="dk"></div><div id="fl"></div><canvas id="cb"></canvas><canvas id="ch"></canvas><canvas id="c"></canvas><div id="mp"><div id="mh"><div id="mt"></div></div><div id="tb"><button title="Sebelumnya" onclick="prevSong()">◀◀</button><button title="Main/Lanjut" onclick="pz(false)">▶</button><button title="Jeda" onclick="pz(true)">❚❚</button><button title="Ulangi" onclick="play(cur)">↻</button><button title="Stop" onclick="toMenu()">■</button><button title="Berikutnya" onclick="nextSong()">▶▶</button></div><div id="st"></div><button id="dm" onclick="demo()">Auto demo: OFF</button><div id="ml"></div></div>
 <div id="lyc"><div id="l0"></div><div id="l1"></div><div id="l2"></div><div id="l3"></div></div>
 <div id="lp"><div id="lpc"></div></div><input id="lf" type="file" accept=".lrc,.txt,text/plain" hidden>
+<div id="nsw"><video id="nsv" playsinline muted></video><p class="s">Arahkan kamera ke QR</p><button class="g" onclick="netStopScan()">Batal</button></div>
 <div id="ov"></div>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),xg=c.getContext('2d'),cb=$('cb'),ch=$('ch'),xb=cb.getContext('2d'),xh=ch.getContext('2d'),DK=$('dk'),FL=$('fl');let DEMO=false,FC=0,LF=0,QL=2,SHOWFPS=false,FN=0,FT=0,x=xg,LAYER=false,SD=true,SKY='',PSH=false,LB=0,AB=0;
@@ -364,75 +366,116 @@ function syncLy(){const s=G&&songs[cur],L=$('lyc');if(!s||!s.ly||!$('lyr').check
  L.style.display='block';L.classList.toggle('lc',!!s.lc);const g=j=>ls[j]?ESC(ls[j].x):'',e=$('l1');
  $('l0').innerHTML=g(k-1);e.innerHTML=k>=0?(g(k)||'♪'):'';$('l2').innerHTML=g(k+1);$('l3').innerHTML=g(k+2);e.style.animation='none';void e.offsetWidth;e.style.animation=''}
 setInterval(syncLy,100);
-/* ---------- DUEL JARINGAN (WebRTC, sampai 5 pemain) ---------- */
-const MAXP=5,LOBBY='rr31-lobby',RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
-const NET={role:null,name:'',srv:'https://ntfy.sh',peers:[],dc:null,pc:null,myId:0,roster:{},opps:{},part:[],my:null,step:'home',code:'',st:'',busy:false,rx:null,have:{},gp:null,pend:null,fab:null,room:'',rc:'',pub:true,list:null,seen:{},ta:'',manual:null,bt:null,lt:0};
+/* ---------- DUEL JARINGAN (WebRTC, sampai 5 pemain, tanpa internet) ---------- */
+function qrMake(text){
+ const data=[...new TextEncoder().encode(text)],ECC=[0,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26],NB=[0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16];
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+ let ver=1;for(;;ver++){if(ver>20)throw'QR terlalu panjang';if(4+(ver<10?8:16)+data.length*8<=(Math.floor(raw(ver)/8)-ECC[ver]*NB[ver])*8)break}
+ const cap=Math.floor(raw(ver)/8)-ECC[ver]*NB[ver],bb=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bb.push((v>>>i)&1)};
+ put(4,4);put(data.length,ver<10?8:16);data.forEach(b=>put(b,8));put(0,Math.min(4,cap*8-bb.length));while(bb.length%8)bb.push(0);
+ const cw=[];for(let i=0;i<bb.length;i+=8)cw.push(parseInt(bb.slice(i,i+8).join(''),2));for(let p=0xEC;cw.length<cap;p^=0xEC^0x11)cw.push(p);
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+ const div=n=>{const r=new Array(n).fill(0);r[n-1]=1;let root=1;for(let i=0;i<n;i++){for(let j=0;j<n;j++){r[j]=mul(r[j],root);if(j+1<n)r[j]^=r[j+1]}root=mul(root,2)}return r};
+ const rem=(d,dv)=>{const r=dv.map(()=>0);for(const b of d){const f=b^r.shift();r.push(0);dv.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+ const nb=NB[ver],el=ECC[ver],rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),dv=div(el),blocks=[];
+ for(let i=0,k=0;i<nb;i++){const d=cw.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const e=rem(d,dv);if(i<ns)d.push(0);blocks.push(d.concat(e))}
+ const all=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!=sl-el||j>=ns)all.push(b[i])});
+ const N=ver*4+17,M=Array.from({length:N},()=>new Array(N).fill(false)),F=Array.from({length:N},()=>new Array(N).fill(false)),sf=(x,y,v)=>{M[y][x]=v;F[y][x]=true};
+ for(let i=0;i<N;i++){sf(6,i,i%2==0);sf(i,6,i%2==0)}
+ for(const[cx,cy]of[[3,3],[N-4,3],[3,N-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<N&&y>=0&&y<N)sf(x,y,d!=2&&d!=4)}
+ const na=ver>1?Math.floor(ver/7)+2:0,step=na?Math.ceil((ver*4+4)/(na*2-2))*2:0,ap=na?[6]:[];for(let p=N-7;ap.length<na;p-=step)ap.splice(1,0,p);
+ for(let i=0;i<na;i++)for(let j=0;j<na;j++)if(!((i==0&&j==0)||(i==0&&j==na-1)||(i==na-1&&j==0)))for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)sf(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1);
+ const fmt=m=>{const d=m;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const bits=((d<<10)|r)^0x5412,g=i=>((bits>>>i)&1)!=0;
+  for(let i=0;i<=5;i++)sf(8,i,g(i));sf(8,7,g(6));sf(8,8,g(7));sf(7,8,g(8));for(let i=9;i<15;i++)sf(14-i,8,g(i));
+  for(let i=0;i<8;i++)sf(N-1-i,8,g(i));for(let i=8;i<15;i++)sf(8,N-15+i,g(i));sf(8,N-8,true)};
+ fmt(0);
+ if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const bits=ver<<12|r;for(let i=0;i<18;i++){const b=((bits>>>i)&1)!=0,a=N-11+i%3,c=Math.floor(i/3);sf(a,c,b);sf(c,a,b)}}
+ let i=0;for(let right=N-1;right>=1;right-=2){if(right==6)right=5;for(let v=0;v<N;v++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)==0,y=up?N-1-v:v;if(!F[y][x]&&i<all.length*8){M[y][x]=((all[i>>>3]>>>(7-(i&7)))&1)!=0;i++}}}
+ const mk=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+ const ap2=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&mk[m](x,y))M[y][x]=!M[y][x]};
+ const pen=()=>{let p=0;for(let a=0;a<N;a++)for(const t of[0,1]){let run=1;for(let b=1;b<N;b++){const c=t?M[b][a]:M[a][b],pv=t?M[b-1][a]:M[a][b-1];if(c==pv){run++;if(run==5)p+=3;else if(run>5)p++}else run=1}}
+  for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++)if(M[y][x]==M[y][x+1]&&M[y][x]==M[y+1][x]&&M[y][x]==M[y+1][x+1])p+=3;
+  let d=0;for(const r of M)for(const c of r)if(c)d++;p+=Math.floor(Math.abs(d*20-N*N*10)/(N*N))*10;return p};
+ let best=0,bp=1e9;for(let m=0;m<8;m++){ap2(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}ap2(m)}
+ ap2(best);fmt(best);return M}
+function qrDraw(cv,text,px){const M=qrMake(text),n=M.length,q=4,s=px||4;cv.width=cv.height=(n+q*2)*s;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])g.fillRect((x+q)*s,(y+q)*s,s,s)}
+const b64u=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function packSdp(sdp){const g=r=>{const m=sdp.match(r);return m&&m[1]},u=g(/a=ice-ufrag:(\S+)/),p=g(/a=ice-pwd:(\S+)/),f=g(/a=fingerprint:sha-256 ([0-9A-Fa-f:]+)/);if(!u||!p||!f)throw'sdp';
+ const fp=f.split(':').map(h=>parseInt(h,16)),v4=/^\d+\.\d+\.\d+\.\d+$/,md=/^([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})\.local$/i,cs=[];
+ for(const m of sdp.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/g))if(!cs.some(c=>c[0]==m[1]))cs.push([m[1],+m[2]]);
+ const rk=a=>v4.test(a)?0:md.test(a)?1:2;cs.sort((a,b)=>rk(a[0])-rk(b[0]));const use=cs.filter(c=>rk(c[0])<2).slice(0,3);if(!use.length&&cs.length)use.push(cs[0]);
+ const o=[u.length,...[...u].map(c=>c.charCodeAt(0)),p.length,...[...p].map(c=>c.charCodeAt(0)),...fp,use.length];
+ for(const[a,port]of use){const t=rk(a);o.push(t);if(t==0)o.push(...a.split('.').map(Number));else if(t==1)o.push(...a.replace('.local','').replace(/-/g,'').match(/../g).map(h=>parseInt(h,16)));else o.push(a.length,...[...a].map(c=>c.charCodeAt(0)));o.push(port>>8,port&255)}
+ o.push(o.reduce((a,b)=>a+b,0)&255);return b64u(Uint8Array.from(o))}
+function unpackSdp(code,isOffer){const b=unb64(String(code).replace(/\s+/g,''));let sum=0;for(let k=0;k<b.length-1;k++)sum=(sum+b[k])&255;if(sum!==b[b.length-1])throw'chk';let i=0;const str=n=>{const s=String.fromCharCode(...b.slice(i,i+n));i+=n;return s},hx=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const u=str(b[i++]),p=str(b[i++]),fp=[...b.slice(i,i+32)].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join(':');i+=32;const n=b[i++],cs=[];
+ for(let k=0;k<n;k++){const t=b[i++];let a;if(t==0){a=[...b.slice(i,i+4)].join('.');i+=4}else if(t==1){const h=hx(b.slice(i,i+16));i+=16;a=`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}.local`}else a=str(b[i++]);cs.push(`a=candidate:${k+1} 1 udp ${2113937151-k} ${a} ${(b[i]<<8)|b[i+1]} typ host`);i+=2}
+ if(i!==b.length-1)throw'len';return `v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 0.0.0.0\r\n${cs.join('\r\n')}\r\na=ice-ufrag:${u}\r\na=ice-pwd:${p}\r\na=fingerprint:sha-256 ${fp}\r\na=setup:${isOffer?'actpass':'active'}\r\na=mid:0\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n`}
+
+const MAXP=5,RTC_CFG={iceServers:[]};
+const NET={role:null,name:'',peers:[],dc:null,pc:null,myId:0,roster:{},opps:{},part:[],my:null,step:'home',code:'',st:'',busy:false,rx:null,have:{},gp:null,pend:null,fab:null,manual:null,ta:'',scan:null};
 Object.defineProperty(NET,'ok',{get(){return this.role=='host'?this.peers.some(p=>p.ok):!!(this.dc&&this.dc.readyState=='open')}});
-const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).trim())))),cn=n=>String(n||'').trim().slice(0,14)||'Pemain',rnd=n=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';for(let i=0;i<n;i++)r+=c[Math.random()*c.length|0];return r};
-const gather=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,4000)});
+const cn=n=>String(n||'').trim().slice(0,14)||'Pemain',ext=t=>(String(t).match(/[A-Za-z0-9_-]{80,}/)||[''])[0];
+const gather=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,3000)});
 function netPC(down){const pc=new RTCPeerConnection(RTC_CFG);pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)&&down)down()};return pc}
 const setStep=x=>{NET.step=x;NET.ta='';NET.st=''};
-/* sinyal online (ntfy) */
-const topicU=t=>NET.srv.replace(/\/+$/,'')+'/'+t;
-async function netPost(t,o){const r=await fetch(topicU(t),{method:'POST',body:JSON.stringify(o)});if(!r.ok)throw r.status==413?'Data sinyal terlalu besar, pakai kode manual':'Server sinyal menolak ('+r.status+')'}
-function netSse(t,f){const es=new EventSource(topicU(t)+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event=='message'&&m.message)f(JSON.parse(m.message))}catch(x){}};return es}
-/* kirim */
 const bcast=(m,ex)=>{const j=JSON.stringify(m);for(const p of NET.peers)if(p.ok&&p!==ex&&p.dc.readyState=='open')p.dc.send(j)};
 const netSend=m=>{if(NET.dc&&NET.dc.readyState=='open')NET.dc.send(JSON.stringify(m))};
 const upd=()=>{renderNet();nsUpd()};
 function nsUpd(){const n=NET.role=='host'?NET.peers.filter(p=>p.ok).length:0;$('ns').textContent=NET.ok?'🌐 Duel jaringan aktif. '+(NET.role=='host'?n+' tamu terhubung. Pilih lagu lalu tekan Main, semua tamu menerima lagunya otomatis':'Tunggu Host memilih lagu'):''}
-function netOpen(){lyI=-1;ctx=ctx||new AC();ctx.resume();$('lp').style.display='flex';renderNet();if(NET.step=='find'&&!NET.list)netFind()}
-function netOff(){try{NET.pc&&NET.pc.close()}catch(e){}for(const p of NET.peers)try{p.pc&&p.pc.close()}catch(e){}if(NET.room&&NET.role=='host')netPost(LOBBY,{t:'closed',r:NET.room}).catch(()=>{});clearInterval(NET.bt);if(NET.es)try{NET.es.close()}catch(e){}NET.es=null;
- Object.assign(NET,{role:null,peers:[],dc:null,pc:null,myId:0,roster:{},opps:{},part:[],my:null,busy:false,rx:null,gp:null,pend:null,fab:null,room:'',list:null,seen:{},manual:null});setStep('home')}
+function netOpen(){lyI=-1;ctx=ctx||new AC();ctx.resume();$('lp').style.display='flex';renderNet()}
+function netOff(){netStopScan();try{NET.pc&&NET.pc.close()}catch(e){}for(const p of NET.peers)try{p.pc&&p.pc.close()}catch(e){}
+ Object.assign(NET,{role:null,peers:[],dc:null,pc:null,myId:0,roster:{},opps:{},part:[],my:null,busy:false,rx:null,gp:null,pend:null,fab:null,manual:null,code:''});setStep('home')}
 function netReset(){const g=G&&G.mode=='net'&&!G.end;netOff();if(g){G.end=true;try{G.src.stop()}catch(e){}ov('<h2>Duel dihentikan</h2><p><button class="g" onclick="toMenu()">Menu</button></p>')}upd()}
-/* Host: peer */
-function newPeer(name){let id=1;while(NET.peers.some(p=>p.id==id))id++;const p={id,name:cn(name),pc:null,dc:null,ok:false,state:'',pct:0};NET.peers.push(p);setTimeout(()=>{if(!p.ok)peerDown(p)},45000);return p}
-function bindPeer(p,dc){dc.binaryType='arraybuffer';dc.onopen=()=>{p.dc=dc;p.ok=true;NET.roster[p.id]=p.name;dc.send(JSON.stringify({t:'hello',id:p.id,r:NET.roster}));bcast({t:'roster',r:NET.roster},p);beacon();upd()};dc.onclose=()=>peerDown(p);dc.onmessage=e=>hostMsg(p,e)}
-function peerDown(p){const i=NET.peers.indexOf(p);if(i<0)return;NET.peers.splice(i,1);try{p.pc&&p.pc.close()}catch(e){}const was=p.ok;p.ok=false;delete NET.roster[p.id];
- if(was){bcast({t:'pl',id:p.id});bcast({t:'roster',r:NET.roster});NET.opps[p.id]=Object.assign(NET.opps[p.id]||{},{left:1});beacon()}
- if(!NET.peers.length)NET.manual=null;hostCheckGo();netResult();upd()}
+/* Host */
+function newPeer(name){let id=1;while(NET.peers.some(p=>p.id==id))id++;const p={id,name:cn(name),pc:null,dc:null,ok:false,state:'',pct:0};NET.peers.push(p);setTimeout(()=>{if(!p.ok)peerDown(p)},300000);return p}
+function bindPeer(p,dc){dc.binaryType='arraybuffer';dc.onopen=()=>{p.dc=dc;p.ok=true;NET.roster[p.id]=p.name;if(NET.manual&&NET.manual.p===p)NET.manual=null;dc.send(JSON.stringify({t:'hello',id:p.id,r:NET.roster}));bcast({t:'roster',r:NET.roster},p);NET.st='';upd()};dc.onclose=()=>peerDown(p);dc.onmessage=e=>hostMsg(p,e)}
+function peerDown(p){const i=NET.peers.indexOf(p);if(i<0)return;NET.peers.splice(i,1);try{p.pc&&p.pc.close()}catch(e){}const was=p.ok;p.ok=false;delete NET.roster[p.id];if(NET.manual&&NET.manual.p===p)NET.manual=null;
+ if(was){bcast({t:'pl',id:p.id});bcast({t:'roster',r:NET.roster});NET.opps[p.id]=Object.assign(NET.opps[p.id]||{},{left:1})}
+ hostCheckGo();netResult();upd()}
 function hostMsg(p,e){if(typeof e.data!='string')return;let m;try{m=JSON.parse(e.data)}catch(x){return}
  switch(m.t){case 'name':p.name=cn(m.name);NET.roster[p.id]=p.name;bcast({t:'roster',r:NET.roster});upd();break;
-  case 'st':{const o=Object.assign(NET.opps[p.id]||{},m.s);NET.opps[p.id]=o;bcast({t:'ps',id:p.id,s:m.s},p);break}
+  case 'st':{NET.opps[p.id]=Object.assign(NET.opps[p.id]||{},m.s);bcast({t:'ps',id:p.id,s:m.s},p);break}
   case 'fin':NET.opps[p.id]=Object.assign(NET.opps[p.id]||{},{fin:m.r});bcast({t:'pf',id:p.id,r:m.r},p);netResult();break;
   case 'need':hostSendFile(p);break;case 'ready':p.state='ready';hostCheckGo();break;case 'fail':p.state='fail';hostCheckGo();break}}
-async function hostOffer(m){if(NET.seen[m.gid])return;NET.seen[m.gid]=1;if(NET.peers.length>=MAXP-1){netPost(NET.room,{t:'full',gid:m.gid}).catch(()=>{});return}
- const p=newPeer(m.name);try{const pc=p.pc=netPC(()=>peerDown(p));pc.ondatachannel=e=>bindPeer(p,e.channel);await pc.setRemoteDescription({type:'offer',sdp:m.sdp});await pc.setLocalDescription(await pc.createAnswer());await gather(pc);await netPost(NET.room,{t:'answer',gid:m.gid,sdp:pc.localDescription.sdp})}catch(e){peerDown(p)}}
-function beacon(){if(!NET.room||!NET.pub||NET.role!='host')return;netPost(LOBBY,{t:'open',r:NET.room,n:NET.name,c:1+NET.peers.filter(p=>p.ok).length}).catch(()=>{})}
-async function netHostOnline(){ctx=ctx||new AC();ctx.resume();NET.name=cn(NET.name);NET.role='host';NET.roster={0:NET.name};NET.room=rnd(5);setStep('host');NET.st='Membuka ruangan…';upd();
- try{NET.es=netSse(NET.room,m=>{if(m.t=='offer')hostOffer(m)});await new Promise((r,j)=>{NET.es.onopen=r;setTimeout(()=>j('Tidak bisa terhubung ke server sinyal (butuh internet)'),8000)});NET.st='';beacon();clearInterval(NET.bt);NET.bt=setInterval(beacon,180000)}
- catch(e){const m=typeof e=='string'?e:'Gagal membuka ruangan';netOff();NET.st=m}upd()}
-function netHostManual(){ctx=ctx||new AC();ctx.resume();NET.name=cn(NET.name);NET.role='host';NET.roster={0:NET.name};NET.room='';setStep('host');upd()}
-async function netAddManual(){if(NET.peers.length>=MAXP-1){NET.st='Pemain sudah penuh';upd();return}const p=newPeer('Tamu');const pc=p.pc=netPC(()=>peerDown(p)),dc=pc.createDataChannel('rr');bindPeer(p,dc);NET.manual={p,code:''};upd();
- try{await pc.setLocalDescription(await pc.createOffer());await gather(pc);NET.manual.code=enc({type:pc.localDescription.type,sdp:pc.localDescription.sdp})}catch(e){NET.st='Gagal membuat kode'}upd()}
-async function netHostFinish(){const m=NET.manual;if(!m)return;try{await m.p.pc.setRemoteDescription(dec($('nai').value));NET.ta='';NET.manual=null;NET.st='Menyambungkan…'}catch(e){NET.st='Kode jawaban tidak valid'}upd()}
+function netHostRoom(){ctx=ctx||new AC();ctx.resume();NET.name=cn(NET.name);NET.role='host';NET.roster={0:NET.name};setStep('host');upd();netAddManual()}
+async function netAddManual(){if(NET.manual)return;if(NET.peers.length>=MAXP-1){NET.st='Pemain sudah penuh';upd();return}const p=newPeer('Tamu');NET.manual={p,code:''};NET.st='';upd();
+ try{const pc=p.pc=netPC(()=>peerDown(p)),dc=pc.createDataChannel('rr');bindPeer(p,dc);await pc.setLocalDescription(await pc.createOffer());await gather(pc);if(NET.manual&&NET.manual.p===p)NET.manual.code=packSdp(pc.localDescription.sdp)}catch(e){NET.st='Gagal membuat kode';peerDown(p)}upd()}
+function netCancelManual(){if(NET.manual)peerDown(NET.manual.p)}
+async function netHostAccept(c){const m=NET.manual;if(!m||m.busy||!m.code)return;let sdp;try{sdp=unpackSdp(c,false)}catch(e){NET.st='Kode jawaban tidak valid';upd();return}
+ m.busy=true;try{await m.p.pc.setRemoteDescription({type:'answer',sdp});NET.ta='';NET.st='Menyambungkan…'}catch(e){m.busy=false;NET.st='Kode jawaban tidak cocok. Batalkan lalu buat kode baru.'}upd()}
 /* Tamu */
 function setDCg(dc){dc.binaryType='arraybuffer';dc.onopen=()=>{NET.dc=dc;NET.role='guest';setStep('done');upd()};dc.onclose=netDown;dc.onmessage=netMsg}
 function netDown(){if(NET.role!='guest')return;const was=NET.busy||NET.rx||NET.gp;const g=G&&G.mode=='net'&&!G.end;netOff();NET.st='Koneksi terputus';if(g){G.end=true;try{G.src.stop()}catch(e){}ov('<h2>Koneksi terputus</h2><p><button class="g" onclick="toMenu()">Menu</button></p>')}else if(was)ov('');upd()}
-async function netJoin(room){room=String(room||'').trim().toUpperCase();if(!room)return;ctx=ctx||new AC();ctx.resume();NET.name=cn(NET.name);NET.st='Menyambungkan…';renderNet();const gid=rnd(8);let es;
- try{const pc=NET.pc=netPC(()=>netDown()),dc=pc.createDataChannel('rr');setDCg(dc);
-  const ans=new Promise((res,rej)=>{es=netSse(room,m=>{if(m.gid!==gid)return;if(m.t=='answer')res(m);else if(m.t=='full')rej('Ruangan penuh')});setTimeout(()=>rej('Host tidak merespons'),30000)});ans.catch(()=>{});
-  await new Promise((r,j)=>{es.onopen=r;setTimeout(()=>j('Tidak bisa terhubung ke server sinyal (butuh internet)'),8000)});
-  await pc.setLocalDescription(await pc.createOffer());await gather(pc);await netPost(room,{t:'offer',gid,name:NET.name,sdp:pc.localDescription.sdp});
-  const a=await ans;await pc.setRemoteDescription({type:'answer',sdp:a.sdp});NET.st='Menyambungkan…'}
- catch(e){NET.st=typeof e=='string'?e:'Gagal terhubung';try{NET.pc&&NET.pc.close()}catch(x){}NET.pc=null}finally{if(es)es.close()}renderNet()}
-async function netFind(){NET.list='load';NET.st='';renderNet();try{const r=await fetch(topicU(LOBBY)+'/json?poll=1&since=10m');if(!r.ok)throw 0;const rooms={};for(const ln of(await r.text()).split('\n')){if(!ln.trim())continue;try{const m=JSON.parse(ln);if(m.event!='message')continue;const b=JSON.parse(m.message);rooms[b.r]={...b,time:m.time}}catch(x){}}
- const now=Date.now()/1000;NET.list=Object.values(rooms).filter(b=>b.t=='open'&&now-b.time<480&&b.c<MAXP).sort((a,b)=>b.time-a.time)}catch(e){NET.list=null;NET.st='Tidak bisa mencari (butuh internet)'}renderNet()}
-async function netGuestMake(){try{const off=dec($('nai').value),pc=NET.pc=netPC(()=>netDown());pc.ondatachannel=e=>setDCg(e.channel);await pc.setRemoteDescription(off);await pc.setLocalDescription(await pc.createAnswer());setStep('g2');NET.code='';renderNet();await gather(pc);NET.code=enc({type:pc.localDescription.type,sdp:pc.localDescription.sdp})}catch(e){NET.st='Kode Host tidak valid'}renderNet()}
-/* UI */
+function netGuestStart(){ctx=ctx||new AC();ctx.resume();NET.name=cn(NET.name);setStep('g1');renderNet()}
+async function netGuestMake(c){if(NET.pc)return;let sdp;try{sdp=unpackSdp(c,true)}catch(e){NET.st='Kode Host tidak valid';renderNet();return}
+ try{const pc=NET.pc=netPC(()=>netDown());pc.ondatachannel=e=>setDCg(e.channel);await pc.setRemoteDescription({type:'offer',sdp});await pc.setLocalDescription(await pc.createAnswer());setStep('g2');NET.code='';renderNet();await gather(pc);NET.code=packSdp(pc.localDescription.sdp)}
+ catch(e){NET.st='Gagal membuat jawaban';try{NET.pc&&NET.pc.close()}catch(x){}NET.pc=null}renderNet()}
+function netTry(raw){NET.ta=raw;const c=ext(raw);if(!c)return;if(NET.role=='host')netHostAccept(c);else if(NET.step=='g1')netGuestMake(c)}
+/* berbagi kode */
+function netCopy(){const t=$('nco');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}}
+function netShare(){navigator.share({text:$('nco').value}).catch(()=>{})}
+function netPaste(){if(!navigator.clipboard||!navigator.clipboard.readText){alert('Tempel manual ke kolom kode');return}navigator.clipboard.readText().then(t=>{if(!ext(t))alert('Tidak ada kode di clipboard');else netTry(t)}).catch(()=>alert('Tempel manual ke kolom kode'))}
+async function netScan(){if(!('BarcodeDetector' in window)||!navigator.mediaDevices){alert('Browser ini belum mendukung pemindai QR. Pindai dengan aplikasi kamera, salin kodenya, lalu tempel.');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){alert('Kamera tidak bisa dibuka');return}
+ const bd=new BarcodeDetector({formats:['qr_code']}),v=$('nsv');v.srcObject=stream;$('nsw').style.display='flex';await v.play().catch(()=>{});NET.scan=stream;
+ const loop=async()=>{if(NET.scan!==stream)return;try{const r=await bd.detect(v);const c=r.length&&ext(r[0].rawValue);if(c){netStopScan();netTry(c);return}}catch(e){}setTimeout(loop,200)};loop()}
+function netStopScan(){const s=NET.scan;NET.scan=null;if(s)s.getTracks().forEach(t=>t.stop());const v=$('nsv');if(v)v.srcObject=null;const w=$('nsw');if(w)w.style.display='none'}
 function renderNet(){if($('lp').style.display!='flex'||lyI!==-1)return;const ta=$('nai');if(ta)NET.ta=ta.value;const c=$('lpc'),cl='<div class="r"><button class="g" onclick="lyClose()">Tutup</button></div>',st=NET.st?`<p class="s">${ESC(NET.st)}</p>`:'',
- cp=`<button onclick="netCopy('nco')">Salin kode</button>`,nm=`<input type="text" maxlength="14" placeholder="Nama kamu" value="${ESC(NET.name)}" oninput="NET.name=this.value">`;let h='<h3>Duel jaringan</h3>';
- if(NET.role=='host'){const ps=[NET.name||'Kamu (Host)',...NET.peers.map(p=>p.name+(p.ok?'':' (menyambung…)'))];
-  h+=`${NET.room?`<p class="s">Kode ruangan: <b style="font-size:22px;letter-spacing:3px;color:#ffb020">${NET.room}</b><br>${NET.pub?'Tampil di daftar Cari Host.':'Tidak tampil di daftar, bagikan kodenya.'}</p>`:'<p class="s">Mode manual (tanpa internet).</p>'}<p class="s"><b>Pemain (${NET.peers.filter(p=>p.ok).length+1}/${MAXP})</b><br>${ps.map(ESC).join('<br>')}</p>${st}`;
-  if(NET.manual)h+=`<p class="s">Kirim kode ini ke calon Tamu${NET.manual.code?'':' (menyiapkan…)'}:</p>${NET.manual.code?`<textarea id="nco" readonly>${NET.manual.code}</textarea><div class="r">${cp}</div>`:''}<p class="s">Tempel kode jawaban dari Tamu:</p><textarea id="nai"></textarea><div class="r"><button onclick="netHostFinish()">Sambungkan</button></div>`;
-  h+=`<div class="r"><button onclick="netAddManual()">+ Tamu via kode manual</button><button class="g" onclick="netReset()">Tutup ruangan</button></div>`+(NET.ok?'<p class="s">Tutup panel ini, pilih lagu di daftar, lalu tekan Main.</p>':'')+cl}
+ nm=`<input type="text" maxlength="14" placeholder="Nama kamu" value="${ESC(NET.name)}" oninput="NET.name=this.value">`,
+ qrb=code=>`<canvas id="nqr" data-c="${code}" style="width:min(260px,100%);image-rendering:pixelated;background:#fff;border-radius:8px;display:block;margin:8px auto"></canvas><textarea id="nco" readonly style="height:70px">${code}</textarea><div class="r"><button onclick="netCopy()">Salin</button>${navigator.share?'<button onclick="netShare()">Bagikan</button>':''}</div>`,
+ inb='<textarea id="nai" style="height:70px" placeholder="Kode muncul di sini" oninput="netTry(this.value)"></textarea><div class="r"><button onclick="netPaste()">Tempel</button><button onclick="netScan()">Pindai QR</button></div>';let h='<h3>Duel jaringan</h3>';
+ if(NET.role=='host'){const ps=[(NET.name||'Kamu')+' (Host)',...NET.peers.filter(p=>p.ok).map(p=>p.name)];
+  h+=`<p class="s"><b>Pemain (${ps.length}/${MAXP})</b><br>${ps.map(ESC).join('<br>')}</p>${st}`;
+  if(NET.manual)h+=NET.manual.code?`<p class="s"><b>1.</b> Tamu menekan <i>Gabung</i>, lalu memindai QR ini atau menempel kodenya:</p>${qrb(NET.manual.code)}<p class="s"><b>2.</b> Ambil kode jawaban dari Tamu (pindai QR-nya atau tempel):</p>${inb}<div class="r"><button class="g" onclick="netCancelManual()">Batalkan kode ini</button></div>`:'<p class="s">Menyiapkan kode…</p>';
+  else if(NET.peers.length<MAXP-1)h+='<div class="r"><button onclick="netAddManual()">+ Tambah tamu</button></div>';
+  h+='<div class="r"><button class="g" onclick="netReset()">Tutup ruangan</button></div>'+(NET.ok?'<p class="s">Selesai menambah tamu? Tutup panel ini, pilih lagu, lalu tekan Main.</p>':'')+cl}
  else if(NET.step=='done'&&NET.ok)h+=`<p class="s">Terhubung ✓ ke Host. Pemain: ${Object.values(NET.roster).map(ESC).join(', ')||'-'}.<br>Tunggu Host memilih lagu.</p><div class="r"><button class="g" onclick="netReset()">Putuskan</button></div>`+cl;
- else if(NET.step=='find')h+=`${nm}<p class="s">Host yang sedang membuka ruangan:</p>${NET.list=='load'?'<p class="s">Mencari…</p>':(NET.list||[]).length?NET.list.map(b=>`<button class="lr" onclick="netJoin('${ESC(b.r)}')"><b>${ESC(cn(b.n))}</b>${b.c}/${MAXP} pemain · kode ${ESC(b.r)}</button>`).join(''):(NET.list?'<p class="s">Belum ada Host. Minta temanmu membuka ruangan.</p>':'')}${st}<div class="r"><button onclick="netFind()">Cari ulang</button></div><p class="s">Atau masukkan kode ruangan:</p><div class="r"><input type="text" id="nrc" maxlength="6" placeholder="Kode" value="${ESC(NET.rc)}" oninput="NET.rc=this.value"><button onclick="netJoin(NET.rc)">Gabung</button></div><div class="r"><button class="g" onclick="setStep('home');renderNet()">Kembali</button></div>`;
- else if(NET.step=='g1')h+=`<p class="s">Tempel kode dari Host:</p><textarea id="nai"></textarea><div class="r"><button onclick="netGuestMake()">Buat jawaban</button><button class="g" onclick="netReset()">Kembali</button></div>${st}`;
- else if(NET.step=='g2')h+=`<p class="s">Kirim kode jawaban ini ke Host, lalu tunggu tersambung.</p>${NET.code?`<textarea id="nco" readonly>${NET.code}</textarea><div class="r">${cp}</div>`:'<p class="s">Menyiapkan kode…</p>'}<div class="r"><button class="g" onclick="netReset()">Batal</button></div>${st}`;
- else h+=`<p class="s">Sampai 5 pemain di Wi-Fi yang sama atau lewat internet. Bluetooth tidak didukung browser. Cari Host dan ruangan online memakai server sinyal publik, jadi butuh internet. Tanpa internet, pakai kode manual.</p>${nm}${st}<div class="r"><button onclick="netHostOnline()">Jadi Host</button><button onclick="setStep('find');netFind()">Cari Host</button></div><label><input type="checkbox" ${NET.pub?'checked':''} onchange="NET.pub=this.checked"> Tampilkan ruanganku di daftar Cari Host</label><p class="s">Tanpa internet:</p><div class="r"><button class="g" onclick="netHostManual()">Host manual</button><button class="g" onclick="NET.name=cn(NET.name);setStep('g1');renderNet()">Tamu manual</button></div><details><summary class="s">Lanjutan</summary><p class="s">Server sinyal (ntfy):</p><input type="text" value="${ESC(NET.srv)}" onchange="NET.srv=this.value.trim()||'https://ntfy.sh'"></details>`+cl;
- c.innerHTML=h;const t2=$('nai');if(t2)t2.value=NET.ta}
-function netCopy(id){const t=$(id);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}}
+ else if(NET.step=='g1')h+=`<p class="s">Pindai QR dari Host, atau tempel kodenya:</p>${inb}${st}<div class="r"><button class="g" onclick="netReset()">Kembali</button></div>`;
+ else if(NET.step=='g2')h+=`<p class="s">Tunjukkan QR ini ke Host (atau kirim kodenya), lalu tunggu tersambung.</p>${NET.code?qrb(NET.code):'<p class="s">Menyiapkan kode…</p>'}${st}<div class="r"><button class="g" onclick="netReset()">Batal</button></div>`;
+ else h+=`<p class="s">Sampai 5 pemain, tanpa internet. Semua perangkat harus satu Wi-Fi, atau salah satu HP menyalakan hotspot. Satu pemain jadi Host, yang lain Gabung. Bluetooth tidak didukung browser.</p>${nm}${st}<div class="r"><button onclick="netHostRoom()">Jadi Host</button><button onclick="netGuestStart()">Gabung (Tamu)</button></div>`+cl;
+ c.innerHTML=h;const t2=$('nai');if(t2)t2.value=NET.ta;const q=$('nqr');if(q)qrDraw(q,q.dataset.c,5)}
 /* blob biner */
 async function sendBlob(dc,k,ab,prog){const CH=16384;dc.send(JSON.stringify({t:'b',k,len:ab.byteLength}));dc.bufferedAmountLowThreshold=262144;let last=-1;
  for(let o=0;o<ab.byteLength;o+=CH){if(dc.readyState!='open')return false;if(dc.bufferedAmount>1048576)await new Promise(r=>dc.addEventListener('bufferedamountlow',r,{once:true}));dc.send(ab.slice(o,o+CH));const q=Math.floor(Math.min(1,(o+CH)/ab.byteLength)*20);if(prog&&q!==last){last=q;prog(q*5)}}
