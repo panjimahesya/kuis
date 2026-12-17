@@ -15,10 +15,10 @@ select,input[type=range]{accent-color:#ffb020}select{background:#1c1c36;color:#f
 #bg{position:fixed;inset:-30%;z-index:-1;pointer-events:none;will-change:transform;background:radial-gradient(circle at 30% 30%,rgba(168,85,247,.35),transparent 35%),radial-gradient(circle at 70% 70%,rgba(236,72,153,.22),transparent 35%),linear-gradient(135deg,#12062b,#2a0d5e 35%,#3b1280 55%,#2a0d5e 75%,#12062b);animation:bgm 45s ease-in-out infinite alternate}
 @keyframes bgm{from{transform:translate(-4%,-3%) rotate(0)}to{transform:translate(4%,3%) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){#bg{animation:none}}
-#fpc{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;z-index:7;font:12px system-ui;color:#9fffa8;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:4px;display:none;pointer-events:none}
+#fpc{position:fixed;top:max(8px,env(safe-area-inset-top));left:calc(clamp(190px,21vw,280px) + 20px);z-index:7;font:12px system-ui;color:#9fffa8;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:4px;display:none;pointer-events:none}
 #dk,#fl{position:fixed;inset:0;pointer-events:none;display:none;opacity:0}#dk{background:#060012}#fl{background:#d7c3ff}
 
-#mp{position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));width:clamp(190px,21vw,280px);z-index:6;display:none;background:rgba(14,6,34,.85);border:1px solid rgba(190,150,255,.22);border-radius:10px;padding:8px;font:12px system-ui;pointer-events:none}
+#mp{position:fixed;left:8px;top:max(8px,env(safe-area-inset-top));width:clamp(190px,21vw,280px);z-index:6;display:none;background:rgba(14,6,34,.85);border:1px solid rgba(190,150,255,.22);border-radius:10px;padding:8px;font:12px system-ui;pointer-events:none}
 #mh{display:flex;align-items:center;gap:8px}#mt{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tb{display:flex;gap:4px;margin:6px 0;pointer-events:auto}#tb button{flex:1;padding:5px 0;font-size:12px;background:#2a2150;color:#f3efe6;border-radius:6px}
 .sr b{font:20px Impact,sans-serif;color:#ffb020;font-weight:400}.sr span{color:#cfc6ee;margin-left:6px}
@@ -31,17 +31,34 @@ select,input[type=range]{accent-color:#ffb020}select{background:#1c1c36;color:#f
 #mp.cc{left:50%;transform:translateX(-50%)}
 #ov{position:fixed;inset:0;display:none;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(5,5,12,.85);text-align:center;z-index:5;padding:20px}
 #ov h2{font-size:40px;margin:0;color:#ffb020}#ov p{margin:2px;font-family:system-ui,sans-serif;font-size:16px}
+#vb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none;background:#000;filter:brightness(.55)}
+#vf{width:100%;height:100%;object-fit:cover}
+.it{flex-wrap:wrap;padding:14px;gap:12px}.it b{flex:1 1 100%;font-size:17px}
+.ia{display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:100%}.ia button{padding:15px 20px;font-size:17px;min-height:54px;border-radius:10px}
+.ia .pl{flex:2 1 150px}.ia .g{flex:1 1 90px}.ia label{font-size:14px;flex:1 1 100%}
+#lyc{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:4;display:none;text-align:center;pointer-events:none;font:700 clamp(15px,2.4vw,26px)/1.35 system-ui,sans-serif;padding:0 12vw;text-shadow:0 2px 8px #000,0 0 3px #000}
+#lyc div{color:rgba(255,255,255,.38);min-height:1.35em}#lyc #l1{color:#fff;font-size:1.35em;min-height:1.4em}#lyc.lc{text-transform:lowercase}
+@keyframes lyin{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}#lyc #l1{animation:lyin .3s}
+@media(max-height:500px){#l0,#l3{display:none}}
+#lp{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(5,5,12,.8);font-family:system-ui,sans-serif;padding:14px}
+#lpc{background:#1a1a36;border:1px solid #3a3a66;border-radius:12px;padding:16px;width:min(460px,100%);max-height:88vh;overflow:auto;font-size:14px}
+#lpc h3{margin:0 0 4px;font-size:17px;color:#ffb020}#lpc .r{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#lpc .r button{flex:1 1 40%;padding:12px 8px}
+#lpc input[type=text],#lpc textarea{width:100%;background:#0f0f24;color:#f3efe6;border:1px solid #3a3a66;border-radius:6px;padding:9px;font:14px system-ui}#lpc textarea{height:150px;resize:vertical}
+.lr{display:block;width:100%;text-align:left;background:#26264a;color:#f3efe6;margin:6px 0;padding:10px;font-weight:400;font-size:13px}.lr b{display:block;font-size:14px}
 </style></head><body>
-<div id="bg"></div><div id="fpc"></div>
+<div id="bg"></div><div id="vb"><video id="vf" muted playsinline></video></div><div id="fpc"></div>
 <button id="fs" onclick="fs()">Fullscreen</button>
 <div id="menu">
 <h1>RHYTHM ROCKER</h1>
-<p class="s">Upload lagu (mp3, wav, ogg, m4a), maksimal 20 lagu. Semua diproses di perangkatmu, tanpa internet.</p>
-<label class="btn">+ Tambah lagu<input id="f" type="file" accept="audio/*" multiple hidden></label>
+<p class="s">Upload lagu (mp3, wav, ogg, m4a), MIDI (mid), atau video (mp4, webm; maksimal 15 menit). Maksimal 100 file. Semua diproses di perangkatmu, tanpa internet.</p>
+<label class="btn">+ Tambah lagu<input id="f" type="file" accept="audio/*,video/*,.mid,.midi" multiple hidden></label>
 <div class="row"><label>Level <select id="d"><option value="0">Easy (3 jalur)<option value="1" selected>Medium (4 jalur)<option value="2">Hard (5 jalur)</select></label>
 <label>Mode <select id="md"><option value="solo">Solo<option value="live">Duel live (2 pemain)<option value="ghost">Duel ghost (bergiliran)</select></label>
 <label>Tombol <select id="km"><option value="0">Klasik: A S D F G<option value="1">Dua tangan: D F Spasi J K<option value="2">Duel: A S D F G / H J K L ;</select></label>
 <label>Instrumen <select id="in"><option value="all">Semua suara<option value="gtr">Gitar/melodi (eksperimental)<option value="bass">Bass (eksperimental)<option value="drm">Drum (eksperimental)</select></label>
+<label>Sensitivitas not <input id="sv" type="range" min="-5" max="5" step="1" value="0" oninput="$('svv').textContent=(this.value>0?'+':'')+this.value"> <span id="svv">0</span> <small>(0 = standar, + lebih banyak not, − lebih sedikit)</small></label>
+<label><input id="lyr" type="checkbox" checked> Tampilkan lirik</label>
+<label><input id="al" type="checkbox" checked> Cari lirik otomatis (online)</label>
 <label><input id="ly" type="checkbox" checked> Render berlapis/GPU (eksperimental)</label>
 <label>Kualitas grafis <select id="qa"><option value="2">Tinggi<option value="1">Sedang<option value="0">Rendah (tanpa speaker & petir)</select></label>
 <label>Batas FPS <select id="fc"><option value="0">Tanpa batas<option value="60">60<option value="30">30</select></label>
@@ -53,8 +70,12 @@ select,input[type=range]{accent-color:#ffb020}select{background:#1c1c36;color:#f
 <p class="s"><b>Offset audio</b> = koreksi waktu antara musik dan not (berguna untuk speaker atau Bluetooth yang lambat). Kalau not sampai di garis SEBELUM bunyinya terdengar, geser ke arah +. Kalau SETELAH bunyi, geser ke arah −. Tombol Reset mengembalikan semua pengaturan ke bawaan.</p>
 <p class="s"><b>Rage:</b> not berbintang biru (7–8 not berurutan) harus kena semua (Perfect atau Good, tidak boleh miss) untuk mendapat 1 bar Rage (maks 4). Tekan Q (Pemain 1) / U (Pemain 2), atau ketuk tombol bulat di kiri lintasan. Tiap bar = 6 detik, bisa bertumpuk. Saat aktif: not biru neon, api biru, combo tetap x16.</p>
 <p class="s">Duel live selalu memakai pemetaan Duel (Pemain 1 kiri: A S D F G, Pemain 2 kanan: H J K L ;) dan paling nyaman di layar landscape. Duel ghost: Pemain 1 main dulu, lalu lagu diulang untuk Pemain 2 dan skor dibandingkan. Layar sentuh: ketuk area bawah. Not panjang: tahan tombolnya sampai ekor not habis. Esc = jeda. Kalau nada terasa telat/cepat, geser offset.</p>
+<button class="g" onclick="netOpen()">🌐 Duel jaringan (sampai 5 pemain)</button>
+<div id="ns" class="s"></div>
 <div id="pl"></div></div>
 <div id="dk"></div><div id="fl"></div><canvas id="cb"></canvas><canvas id="ch"></canvas><canvas id="c"></canvas><div id="mp"><div id="mh"><div id="mt"></div></div><div id="tb"><button title="Sebelumnya" onclick="prevSong()">◀◀</button><button title="Main/Lanjut" onclick="pz(false)">▶</button><button title="Jeda" onclick="pz(true)">❚❚</button><button title="Ulangi" onclick="play(cur)">↻</button><button title="Stop" onclick="toMenu()">■</button><button title="Berikutnya" onclick="nextSong()">▶▶</button></div><div id="st"></div><button id="dm" onclick="demo()">Auto demo: OFF</button><div id="ml"></div></div>
+<div id="lyc"><div id="l0"></div><div id="l1"></div><div id="l2"></div><div id="l3"></div></div>
+<div id="lp"><div id="lpc"></div></div><input id="lf" type="file" accept=".lrc,.txt,text/plain" hidden>
 <div id="ov"></div>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),xg=c.getContext('2d'),cb=$('cb'),ch=$('ch'),xb=cb.getContext('2d'),xh=ch.getContext('2d'),DK=$('dk'),FL=$('fl');let DEMO=false,FC=0,LF=0,QL=2,SHOWFPS=false,FN=0,FT=0,x=xg,LAYER=false,SD=true,SKY='',PSH=false,LB=0,AB=0;
@@ -84,7 +105,7 @@ const rf=t=>{const c0=Math.round(t*sr);let bd=-1,bk=c0;for(let k=c0-Math.round(.
 const pk=(fl,cen,ref)=>{const ps=new Float64Array(F+1);for(let i=0;i<F;i++)ps[i+1]=ps[i]+fl[i];const gm=ps[F]/F||1,peaks=[];
 for(let i=3;i<F-3;i++){let ok=1;for(let j=-3;j<=3;j++)if(j&&(j<0?fl[i+j]>=fl[i]:fl[i+j]>fl[i])){ok=0;break}if(!ok)continue;
 const a=Math.max(0,i-22),b=Math.min(F,i+22),lm=(ps[b]-ps[a])/(b-a),t0=(i*H+N/2)/sr;
-if(fl[i]>lm*1.5+gm*.15)peaks.push({fi:i,t:ref?rf(t0):t0,s:fl[i]/gm,c:cen[i]})}return peaks};
+const th=lm*1.5+gm*.15;if(fl[i]>th*.55)peaks.push({fi:i,t:ref?rf(t0):t0,s:fl[i]/gm,c:cen[i],r:fl[i]/th})}return peaks};
 const peaks=pk(fl,cen,1),gpeaks=pk(gfl,gcn,0);
 const df=new Float32Array(F);for(let i=0;i<F;i++)df[i]=(B[0][i]+B[1][i]+B[2][i])*Math.min(1,apn[i]/.3);
 const dpeaks=pk(df,cen,1);
@@ -109,10 +130,10 @@ function stars(N,dur){let gid=0,last=-9;const ch=j=>(N[j+1]&&N[j+1].t-N[j].t<.01
 for(let m=0;m*60<dur;m++){const w0=m*60,w1=Math.min(dur,w0+60),c=Math.round((1+Math.floor(Math.random()*3))*(w1-w0)/60);
 for(let k=0;k<c;k++)for(let tr=0;tr<12;tr++){const t0=Math.max(4,w0+(k+Math.random())*(w1-w0)/c),len=Math.random()<.5?7:8,i=N.findIndex(o=>o.t>=t0);if(i<0||i<=last+3||i+len>N.length)continue;let ok=1;for(let j=i;j<i+len;j++)if(ch(j)){ok=0;break}
 if(ok){gid++;for(let j=i;j<i+len;j++)N[j].sg=gid;last=i+len-1;break}}}}
-const gt=(A,p,lv)=>{let e=0;for(let j=p.fi;j<p.fi+4;j++)e=Math.max(e,A.env[j]||0);return e>=A.ref*[.3,.22,.16][lv]};
-function gen(A,lv,gf,ho){
+const gt=(A,p,lv,sv)=>{if(p.r<1/Math.pow(1.1,sv))return false;let e=0;for(let j=p.fi;j<p.fi+4;j++)e=Math.max(e,A.env[j]||0);return e>=A.ref*[.3,.22,.16][lv]/Math.pow(1.15,sv)};
+function gen(A,lv,gf,ho,sv=0){
 const n=[3,4,5][lv],gap=[.42,.26,.16][lv],bt=60/A.bpm,gs=bt/4;
-let P=({all:A.peaks,gtr:A.gpeaks,bass:A.bpeaks,drm:A.dpeaks}[gf||'all']||A.peaks).filter(p=>p.t>.4&&gt(A,p,lv)).map(p=>{const g=Math.round((p.t-A.ph)/gs),tg=A.ph+g*gs,sn=Math.abs(tg-p.t)<.05,q=((g%4)+4)%4;
+let P=({all:A.peaks,gtr:A.gpeaks,bass:A.bpeaks,drm:A.dpeaks}[gf||'all']||A.peaks).filter(p=>p.t>.4&&gt(A,p,lv,sv)).map(p=>{const g=Math.round((p.t-A.ph)/gs),tg=A.ph+g*gs,sn=Math.abs(tg-p.t)<.05,q=((g%4)+4)%4;
 return{t:p.t,s:p.s+(sn&&q==0?.6:0),fi:p.fi,c:p.c,beat:sn&&q==0,half:sn&&q%2==0}});
 if(lv==0)P=P.filter(p=>p.half);else if(lv==1)P=P.filter(p=>p.half||p.s>1.8);
 P.sort((a,b)=>b.s-a.s);const ch=[];
@@ -134,11 +155,40 @@ const d=sus(A,o,Math.min(nx-o.t-.12,bt*6),.38,3);if(d>=.25){o.d=Math.floor(d/gs)
 stars(notes,A.env.length/A.fr);return notes}
 
 /* ---------- PLAYLIST ---------- */
-function rl(){$('pl').innerHTML=songs.length?songs.map((s,i)=>`<div class="it"><b>${s.name.replace(/</g,'&lt;')}<small>${s.st}</small></b><button ${s.A?'':'disabled'} onclick="play(${i})">Main</button><button class="g" onclick="songs.splice(${i},1);rl()">Hapus</button></div>`).join(''):'<p class="s">Belum ada lagu. Tambahkan dulu.</p>'}
+function rl(){$('pl').innerHTML=songs.length?songs.map((s,i)=>`<div class="it"><b>${ESC(s.name)}<small>${s.st}${s.ls?' · '+ESC(s.ls):''}</small></b><div class="ia"><button class="pl" ${s.A?'':'disabled'} onclick="play(${i})">▶ Main</button><button class="g" onclick="lyOpen(${i})">Lirik${s.ly?' ✓':''}</button><button class="g" onclick="songs.splice(${i},1);rl()">Hapus</button>${s.vid?`<label><input type="checkbox" ${s.bg?'checked':''} onchange="songs[${i}].bg=this.checked"> Latar video</label>`:''}</div></div>`).join(''):'<p class="s">Belum ada lagu. Tambahkan dulu.</p>'}
 rl();
-$('f').onchange=async e=>{ctx=ctx||new AC();for(const f of e.target.files){if(songs.length>=20){alert('Maksimal 20 lagu');break}
-const s={file:f,name:f.name.replace(/\.[^.]+$/,''),A:null,st:'Menganalisis hentakan…'};songs.push(s);rl();
-try{s.A=await analyze(await ctx.decodeAudioData(await f.arrayBuffer()));s.st=Math.round(s.A.bpm)+' BPM, '+s.A.peaks.length+' hentakan terbaca'}catch(er){s.st='File tidak bisa dibaca'}rl()}e.target.value=''};
+const MAXS=100,MAXD=900,isMid=f=>/\.midi?$/i.test(f.name),isVid=f=>f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v|mkv)$/i.test(f.name);
+const durOf=f=>new Promise(r=>{const v=document.createElement('video'),u=URL.createObjectURL(f),end=d=>{URL.revokeObjectURL(u);r(d)};v.preload='metadata';v.onloadedmetadata=()=>end(v.duration);v.onerror=()=>end(0);v.src=u});
+async function decodeSong(f){const ab=await f.arrayBuffer();return isMid(f)?renderMidi(ab):ctx.decodeAudioData(ab)}
+let queue=Promise.resolve();
+function addSong(f){const s={file:f,name:f.name.replace(/\.[^.]+$/,''),A:null,st:'Menunggu antrean…',vid:isVid(f)};s.bg=s.vid;songs.push(s);
+queue=queue.then(async()=>{if(!songs.includes(s))return;s.st='Menganalisis hentakan…';rl();
+const long='Video lebih dari 15 menit, tidak didukung';
+try{if(s.vid){const d=await durOf(f);if(d>MAXD+1&&d!==Infinity)throw long}
+const buf=await decodeSong(f);if(s.vid&&buf.duration>MAXD+1)throw long;
+s.dur=buf.duration;s.A=await analyze(buf);lq2=lq2.then(()=>autoLy(s));s.st=Math.round(s.A.bpm)+' BPM, '+s.A.peaks.length+' hentakan terbaca'}catch(er){s.st=typeof er=='string'?er:'File tidak bisa dibaca'}rl()});return s}
+$('f').onchange=e=>{ctx=ctx||new AC();const files=[...e.target.files];e.target.value='';let full=false;for(const f of files){if(songs.length>=MAXS){full=true;break}addSong(f)}rl();if(full)alert('Maksimal '+MAXS+' file')};
+
+/* ---------- MIDI ---------- */
+function parseMidi(ab){const d=new DataView(ab);let p=0;const u8=()=>d.getUint8(p++),u32=()=>{const v=d.getUint32(p);p+=4;return v},vl=()=>{let v=0,b;do{b=u8();v=v*128+(b&127)}while(b&128);return v};
+if(u32()!==0x4d546864)throw 'Bukan file MIDI';const hl=u32(),div=d.getUint16(p+4);p+=hl;if(div&0x8000)throw 'Format waktu MIDI ini belum didukung';
+const ev=[];while(p+8<=d.byteLength){const id=u32(),len=u32(),end=Math.min(d.byteLength,p+len);if(id!==0x4d54726b){p=end;continue}
+let t=0,st=0;while(p<end){t+=vl();let b=u8();if(b===255){const type=u8(),n=vl();if(type===81)ev.push({t,us:u8()*65536+u8()*256+u8()});else p+=n;continue}
+if(b===240||b===247){const n=vl();p+=n;continue}if(b&128)st=b;else p--;const hi=st>>4,x=u8(),y=hi===12||hi===13?0:u8();
+if(hi===9||hi===8)ev.push({t,on:hi===9&&y>0,ch:st&15,k:x,v:y})}p=end}
+ev.sort((a,b)=>a.t-b.t);let sec=0,last=0,us=500000;const open={},notes=[];
+for(const e of ev){sec+=(e.t-last)*us/div/1e6;last=e.t;if(e.us){us=e.us;continue}const key=e.ch*128+e.k;
+if(e.on)(open[key]=open[key]||[]).push({s:sec,k:e.k,v:e.v/127,ch:e.ch});else{const n=open[key]&&open[key].shift();if(n){n.e=sec;notes.push(n)}}}
+return notes}
+async function renderMidi(ab){const notes=parseMidi(ab);if(!notes.length)throw 'MIDI tidak berisi not';
+const sr=32000,dur=notes.reduce((m,n)=>Math.max(m,n.e),0)+1;if(dur>MAXD)throw 'MIDI lebih dari 15 menit';
+const out=ctx.createBuffer(1,Math.ceil(dur*sr),sr),o=out.getChannelData(0);let c=0;
+for(const n of notes){const i0=Math.floor(n.s*sr);
+if(n.ch===9){const kick=n.k===35||n.k===36,len=Math.floor(sr*(kick?.18:.1));let ph=0;for(let i=0;i<len&&i0+i<o.length;i++){const env=Math.exp(-i/len*5);ph+=6.2832*(50+90*env)/sr;o[i0+i]+=(kick?Math.sin(ph)*1.4:Math.random()*2-1)*env*n.v*.35}}
+else{const w=6.2832*440*Math.pow(2,(n.k-69)/12)/sr,hold=Math.min(8,Math.max(.08,n.e-n.s))*sr,len=Math.floor(hold+.08*sr);
+for(let i=0;i<len&&i0+i<o.length;i++){const env=Math.min(1,i/(.005*sr))*Math.exp(-i/sr*1.8)*(i>hold?1-(i-hold)/(len-hold):1);o[i0+i]+=(Math.sin(w*i)+.4*Math.sin(2*w*i)+.2*Math.sin(3*w*i))*env*n.v*.2}}
+if(++c%200===0)await new Promise(r=>setTimeout(r))}
+let pk=0;for(let i=0;i<o.length;i++)pk=Math.max(pk,Math.abs(o[i]));if(pk>0){const g=.9/pk;for(let i=0;i<o.length;i++)o[i]*=g}return out}
 
 /* ---------- GAMEPLAY ---------- */
 const P1={3:['KeyS','KeyD','KeyF'],4:['KeyA','KeyS','KeyD','KeyF'],5:['KeyA','KeyS','KeyD','KeyF','KeyG']};
@@ -207,11 +257,11 @@ for(const b of g.bolts){const a=(1-(ts-b.t0)/b.d)*(Math.random()<.25?.4:1);if(!l
 prune(g.wd,ts,0);
 for(const w of g.wd){const k=(ts-w.t0)/w.d,pop=ts-w.t0<140?1.3-.3*(ts-w.t0)/140:1;x.save();x.translate(w.x,w.y);x.rotate(w.r);x.scale(pop,pop);x.globalAlpha=(k<.55?1:1-(k-.55)/.45)*(Math.random()<.05?.6:1);x.drawImage(w.s,-w.s.width/2,-w.s.height/2);x.restore()}
 x.restore()}
-async function play(i,rd){const s=songs[i];if(!s||!s.A)return;if(G){G.end=true;try{G.src.stop()}catch(e){}}cur=i;ov('<h2>Memuat…</h2>');ctx=ctx||new AC();await ctx.resume();
-const buf=await ctx.decodeAudioData(await s.file.arrayBuffer()),lv=+$('d').value,notes=gen(s.A,lv,$('in').value,$('ho').checked),n=[3,4,5][lv],mode=$('md').value,pr=PRE[mode=='live'?2:+$('km').value];
+async function play(i,rd,net){const s=songs[i];if(!s||!s.A)return;if(NET.ok&&!net){if(NET.role=='guest'){alert('Menunggu Host memilih lagu');return}return netHostStart(i)}if(net)netGameStart();if(G){G.end=true;try{G.src.stop()}catch(e){}}cur=i;ov('<h2>Memuat…</h2>');ctx=ctx||new AC();await ctx.resume();
+const buf=await decodeSong(s.file),lv=net?net.lv:+$('d').value,notes=net?net.notes:gen(s.A,lv,$('in').value,$('ho').checked,+$('sv').value),n=[3,4,5][lv],mode=net?'net':$('md').value,pr=PRE[mode=='live'?2:+$('km').value];
 const src=ctx.createBufferSource(),an=ctx.createAnalyser();an.fftSize=256;src.buffer=buf;const mg=ctx.createGain();src.connect(mg);mg.connect(an);an.connect(ctx.destination);const st=ctx.currentTime+2.5;src.start(st);
-const P=mode=='live'?[mk(notes,n,pr.a[n]),mk(notes,n,pr.b[n])]:[mk(notes,n,pr.a[n])];P.forEach((q,i)=>{q.pi=i;const L=mode=='live'&&i==1?'U':'Q';q.rq=[mkLbl(L,'#6a6a99','bold 16px system-ui',48,28),mkLbl(L,'#4df3ff','bold 16px system-ui',48,28)];q.pl=mode=='solo'?null:mkLbl(mode=='live'?'PEMAIN '+(i+1):'PEMAIN '+(rd||1),'#fff','20px Impact,sans-serif',140,32)});
-G={mg,du:0,ls:-1,an,fd:new Uint8Array(128),P,st,dur:buf.duration,src,paused:false,end:false,off:+$('o').value/1000,bpm:s.A.bpm,ph:s.A.ph,la:-1,lp:0,lt:null,ft:$('ft').checked,mode,round:rd||1,name:s.name,bl:[0,0,0],ba:[0,0,0],zp:[],wl:[],wv:[],fx:[],wd:[],bolts:[],dk:0,fl:0,nx:performance.now()+4000};
+const P=mode=='live'?[mk(notes,n,pr.a[n]),mk(notes,n,pr.b[n])]:[mk(notes,n,pr.a[n])];P.forEach((q,i)=>{q.pi=i;const L=mode=='live'&&i==1?'U':'Q';q.rq=[mkLbl(L,'#6a6a99','bold 16px system-ui',48,28),mkLbl(L,'#4df3ff','bold 16px system-ui',48,28)];q.pl=mode=='solo'||mode=='net'?null:mkLbl(mode=='live'?'PEMAIN '+(i+1):'PEMAIN '+(rd||1),'#fff','20px Impact,sans-serif',140,32)});
+G={mg,du:0,ls:-1,an,fd:new Uint8Array(128),P,st,dur:buf.duration,src,paused:false,end:false,off:+$('o').value/1000,bpm:s.A.bpm,ph:s.A.ph,la:-1,lp:0,lt:null,ft:net?net.ft:$('ft').checked,mode,round:rd||1,name:s.name,bl:[0,0,0],ba:[0,0,0],zp:[],wl:[],wv:[],fx:[],wd:[],bolts:[],dk:0,fl:0,nx:performance.now()+4000};
 $('menu').style.display='none';QL=+$('qa').value;FC=+$('fc').value;SHOWFPS=$('fp').checked;$('fpc').style.display=SHOWFPS?'block':'none';lq=QL<2;c.style.display='block';setLayer($('ly').checked||QL<2);ov('');$('mp').style.display='block';$('mp').classList.toggle('cc',mode=='live');DK.style.display=FL.style.display='block';rmp();stats();prewarm(G.P.length);if(!lp){lp=1;loop()}}
 const now=()=>{const a=ctx.currentTime,p=performance.now();if(a!==G.la){G.la=a;G.lp=p}return G.la+(G.paused?0:(p-G.lp)/1000)-G.st-G.off-(ctx.outputLatency||0)};
 function press(pi,l){if(!G||G.paused||G.end)return;const q=G.P[pi];if(!q||l>=q.n||q.fail)return;q.lit[l]=1;if(q.hold[l])return;const t=now();let b=null,near=0;
@@ -230,6 +280,7 @@ function fin(){if(G.end)return;G.end=true;try{G.src.stop()}catch(e){}
 const R=G.P.map(q=>({sc:Math.round(q.sc),pc:Math.round(q.hit/(q.notes.length||1)*100),mx:q.mx,f:q.fail})),
 bn='<p><button onclick="play(cur)">Ulangi</button> <button onclick="nextSong()">Lagu berikutnya</button> <button class="g" onclick="toMenu()">Menu</button></p>',
 bx=(r,nm)=>`<p><b>${nm}</b>: skor ${r.sc}, akurasi ${r.pc}%, combo maks ${r.mx}${r.f?', gagal':''}</p>`,win=(a,b)=>a.sc==b.sc?'Seri!':'Pemenang: Pemain '+(a.sc>b.sc?1:2);
+if(G.mode=='net'){netFin(R[0]);return}
 if(G.mode=='ghost'&&G.round==1){GR=R[0];ov(`<h2>Pemain 1 selesai</h2>${bx(R[0],'Pemain 1')}<p><button onclick="play(cur,2)">Giliran Pemain 2</button></p>`)}
 else if(G.mode=='ghost')ov(`<h2>${win(GR,R[0])}</h2>${bx(GR,'Pemain 1')}${bx(R[0],'Pemain 2')}${bn}`);
 else if(G.mode=='live')ov(`<h2>${win(R[0],R[1])}</h2>${bx(R[0],'Pemain 1')}${bx(R[1],'Pemain 2')}${bn}`);
@@ -239,7 +290,7 @@ function toMenu(){if(G){try{G.src.stop()}catch(e){}}G=null;ctx.resume();ov('');$
 function pause(){if(!G||G.end)return;if(G.paused){G.paused=false;ov('');ctx.resume()}else{G.paused=true;ctx.suspend();ov('<h2>JEDA</h2><p><button onclick="pause()">Lanjut</button> <button class="g" onclick="toMenu()">Keluar ke menu</button></p>')}}
 function loop(){if(!G){lp=0;return}requestAnimationFrame(loop);if(G.paused){if(G.pd)return;G.pd=1}else G.pd=0;{const n0=performance.now();if(FC&&n0-LF<1000/FC-3)return;LF=n0}const t=now();if(!G.paused)update(t);draw(t);const ts=performance.now(),d=Math.min(100,ts-(G.l0||ts));G.l0=ts;if(SHOWFPS){FN++;if(ts>FT+500){$("fpc").textContent=Math.round(FN*1000/(ts-FT))+" FPS"+(lq?" ringan":"")+(LAYER?" berlapis":"");FN=0;FT=ts}}G.fe=(G.fe||16)*.96+d*.04;if(!G.paused&&G.fe>(FC?1000/FC+8:22)&&!lq&&(G.fn=(G.fn||0)+1)>45){lq=true;if(!LAYER)setLayer(true);else size()}
 if(ts-(G.su||0)>140){G.su=ts;stats()}if((G.fc=(G.fc||0)+1)%(lq?4:2)==0)viz()}
-function stats(){if(!G)return;const h=G.P.map((q,i)=>{const j=q.hit+q.ms;return`<div class="sr"><b>${G.P.length>1?'P'+(G.mode=='live'?i+1:G.round)+' ':''}${Math.round(q.sc)}</b><span>x${mult(q)} · ${q.cb} combo · ${j?Math.round(q.hit/j*100):100}% · P${q.pf} M${q.ms}</span><div class="rg">${[0,1,2,3].map(k=>`<em class="${k<q.rg?'on':''}"></em>`).join('')}<small>${q.ra?'RAGE '+Math.max(0,Math.ceil(q.ru-(G.tn||0)))+'s':'Rage '+q.rg+'/4'}</small></div><i><u style="width:${Math.max(0,q.m)}%;background:${q.m<30?'#ef4444':q.m<70?'#eab308':'#22c55e'}"></u></i></div>`}).join('');if(h!==G.ss){G.ss=h;$('st').innerHTML=h}}
+function stats(){if(!G)return;const h=G.P.map((q,i)=>{const j=q.hit+q.ms;return`<div class="sr"><b>${G.P.length>1?'P'+(G.mode=='live'?i+1:G.round)+' ':''}${Math.round(q.sc)}</b><span>x${mult(q)} · ${q.cb} combo · ${j?Math.round(q.hit/j*100):100}% · P${q.pf} M${q.ms}</span><div class="rg">${[0,1,2,3].map(k=>`<em class="${k<q.rg?'on':''}"></em>`).join('')}<small>${q.ra?'RAGE '+Math.max(0,Math.ceil(q.ru-(G.tn||0)))+'s':'Rage '+q.rg+'/4'}</small></div><i><u style="width:${Math.max(0,q.m)}%;background:${q.m<30?'#ef4444':q.m<70?'#eab308':'#22c55e'}"></u></i></div>`}).join('')+(G.mode=='net'?netRow():'');if(G.mode=='net')netStat();if(h!==G.ss){G.ss=h;$('st').innerHTML=h}}
 function pz(w){if(!G)return;if(G.end){if(!w)play(cur);return}if(G.paused!=w)pause()}
 function prevSong(){for(let k=1;k<=songs.length;k++){const i=(cur-k+songs.length*2)%songs.length;if(songs[i].A)return play(i)}}
 function draw(t){const g=G,W=innerWidth,H=innerHeight,np=g.P.length,bt=60/g.bpm;const ts=performance.now(),dt=Math.min(.05,(ts-(g.pt||ts))/1000);g.pt=ts;
@@ -266,7 +317,7 @@ if(t<0){x.fillStyle='#fff';x.font='54px Impact,sans-serif';x.textAlign='center';
 const BR=[0,3,8],BE=[2,7,60];
 function viz(){if(!G||!G.an)return;G.an.getByteFrequencyData(G.fd);for(let i=0;i<3;i++){let t=0;for(let k=BR[i];k<=BE[i];k++)t+=G.fd[k];const v=Math.min(1,t/(BE[i]-BR[i]+1)/255*SG[i]);G.bl[i]=G.bl[i]*.5+v*.5;G.ba[i]=G.ba[i]*.97+G.bl[i]*.03}}
 function rmp(){$('mt').textContent=songs[cur]?songs[cur].name:'';$('ml').innerHTML=songs.map((s,i)=>s.A?`<div class="mi${i==cur?' on':''}" onclick="play(${i})">${s.name.replace(/</g,'&lt;')}</div>`:'').join('')}
-function resetS(){$('d').value=1;$('md').value='solo';$('km').value=0;$('in').value='all';$('ho').checked=false;$('qa').value=2;$('fc').value=0;$('fp').checked=false;if(DEMO)demo();$('ly').checked=true;$('ft').checked=true;$('se').checked=true;$('o').value=0;$('ol').textContent=0;try{localStorage.removeItem('rr_off')}catch(e){}}
+function resetS(){$('d').value=1;$('md').value='solo';$('km').value=0;$('in').value='all';$('ho').checked=false;$('qa').value=2;$('fc').value=0;$('fp').checked=false;if(DEMO)demo();$('ly').checked=true;$('lyr').checked=true;$('al').checked=true;$('ft').checked=true;$('se').checked=true;$('o').value=0;$('ol').textContent=0;try{localStorage.removeItem('rr_off')}catch(e){}}
 function demo(){DEMO=!DEMO;const b=$('dm');b.textContent='Auto demo: '+(DEMO?'ON':'OFF');b.classList.toggle('on',DEMO);if(!DEMO&&G)G.P.forEach(q=>{for(let l=0;l<q.n;l++)if(q.dr[l]!=null){rel(q.pi,l);q.dr[l]=null}})}
 function fs(){const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e);else alert('Browser ini belum mendukung fullscreen.')}}
 ['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{$('fs').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Exit Fullscreen':'Fullscreen'}));
@@ -278,4 +329,160 @@ c.addEventListener('pointerdown',e=>{if(!G||e.clientY<innerHeight*.5)return;cons
 const up=e=>{const a=tp[e.pointerId];if(a)rel(a[0],a[1]);delete tp[e.pointerId]};
 c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paused)pause()});
+</script><script>
+let vsrc=null,lq2=Promise.resolve(),lyI=-1,lyk='';
+const ESC=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function parseLyrics(txt){const timed=[],plain=[];let off=0;const re=/^\s*\[(\d+):(\d+(?:[.:]\d+)?)\]/;
+ for(const raw of String(txt).replace(/\r/g,'').split('\n')){const om=raw.match(/^\s*\[offset:\s*(-?\d+)\s*\]/i);if(om){off=+om[1]/1000;continue}
+  let m,ts=[],rest=raw;while((m=rest.match(re))){ts.push(+m[1]*60+parseFloat(m[2].replace(':','.')));rest=rest.slice(m[0].length)}
+  if(ts.length){const x=rest.replace(/<\d+:\d+(?:[.:]\d+)?>/g,'').trim();for(const t of ts)timed.push({t:t-off,x})}
+  else if(/^\s*\[[a-z]+:.*\]\s*$/i.test(raw)||/^\s*\[[^\]]*\]\s*$/.test(raw)){}
+  else if(raw.trim())plain.push({t:null,x:raw.trim()})}
+ if(timed.length)return{sync:true,lines:timed.sort((a,b)=>a.t-b.t)};return{sync:false,lines:plain}}
+function setLy(s,txt,src){const r=parseLyrics(txt);if(!r.lines.length)return false;s.ly=r;s.ls=(r.sync?'Lirik berwaktu':'Lirik tanpa waktu (perkiraan)')+(src?' ('+src+')':'');rl();return true}
+function lyTimes(s){const r=s.ly;if(r.sync)return r.lines;if(!r.est||r.estD!==s.dur){const d=s.dur||200,t0=Math.max(4,s.A&&s.A.peaks.length?s.A.peaks[0].t:4),t1=Math.max(t0+10,d*.95),w=r.lines.map(l=>l.x.length+12),tot=w.reduce((a,b)=>a+b,0);let c=0;r.est=r.lines.map((l,i)=>{const o={t:t0+(t1-t0)*c/tot,x:l.x};c+=w[i];return o});r.estD=s.dur}return r.est}
+const cleanN=n=>n.replace(/_+/g,' ').replace(/[\(\[][^\)\]]*(official|lyric|video|audio|mv|hd|hq|remaster)[^\)\]]*[\)\]]/ig,'').replace(/^\s*\d{1,3}\s*[-._)]\s*/,'').replace(/\s+/g,' ').trim();
+async function lrcSearch(q){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);try{const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q),{signal:ctl.signal});if(!r.ok)throw 0;const j=await r.json();return j.filter(x=>x&&(x.syncedLyrics||x.plainLyrics))}finally{clearTimeout(tm)}}
+function pickBest(list,s){let best=null,bs=-1e9;const mid=/\.midi?$/i.test(s.file.name);for(const x of list){let sc=x.syncedLyrics?100:0;if(!mid&&s.dur&&x.duration){const dd=Math.abs(x.duration-s.dur);if(dd>4)continue;sc-=dd}if(sc>bs){bs=sc;best=x}}return best}
+async function autoLy(s){if(!$('al').checked||s.ly||!songs.includes(s))return;s.ls='Mencari lirik…';rl();
+ try{const n=cleanN(s.name);let b=pickBest(await lrcSearch(n),s);const i=n.indexOf(' - ');if(!b&&i>0)b=pickBest(await lrcSearch(n.slice(i+3)),s);
+  if(s.ly)return;if(b&&setLy(s,b.syncedLyrics||b.plainLyrics,'LRCLIB'))return;s.ls='Lirik tidak ditemukan'}catch(e){s.ls='Lirik: pencarian gagal (offline?)'}rl()}
+function lyOpen(i){lyI=i;const s=songs[i];$('lp').style.display='flex';$('lpc').innerHTML=`<h3>Lirik</h3><div class="s">${ESC(s.name)}<br>${s.ly?ESC(s.ls):'Belum ada lirik (boleh dikosongkan)'}</div>
+<div class="r"><button onclick="lyFind()">Cari lirik</button><button onclick="$('lf').click()">Upload lirik</button><button onclick="lyPaste()">Paste lirik</button>${s.ly?'<button class="g" onclick="lyDel()">Hapus lirik</button>':''}</div>
+<label><input type="checkbox" ${s.lc?'checked':''} onchange="songs[lyI].lc=this.checked"> Tampilkan semua huruf kecil</label><div id="lpb"></div><div class="r"><button class="g" onclick="lyClose()">Tutup</button></div>`}
+function lyClose(){$('lp').style.display='none';lyI=-1}
+function lyDel(){const s=songs[lyI];s.ly=null;s.ls='';rl();lyOpen(lyI)}
+function lyPaste(){$('lpb').innerHTML='<p class="s">Format .lrc ([mm:ss.xx] teks) atau teks biasa. Teks biasa waktunya hanya perkiraan.</p><textarea id="lt" placeholder="Tempel lirik di sini"></textarea><div class="r"><button onclick="lyApply()">Terapkan</button></div>'}
+function lyApply(){const s=songs[lyI];if(setLy(s,$('lt').value,'manual'))lyOpen(lyI);else $('lpb').insertAdjacentHTML('beforeend','<p class="s">Lirik kosong.</p>')}
+$('lf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||lyI<0)return;const s=songs[lyI];try{if(setLy(s,await f.text(),'file'))lyOpen(lyI);else $('lpb').innerHTML='<p class="s">File tidak berisi lirik.</p>'}catch(er){$('lpb').innerHTML='<p class="s">File tidak bisa dibaca.</p>'}};
+async function lyFind(){const s=songs[lyI];$('lpb').innerHTML=`<p class="s">Cari lirik (online, LRCLIB). Ubah kata kunci kalau perlu, misalnya "artis judul".</p><div class="r"><input type="text" id="lq" value="${ESC(cleanN(s.name))}"><button onclick="lyGo()">Cari</button></div><div id="lres"></div>`;lyGo()}
+async function lyGo(){const q=$('lq').value.trim(),R=$('lres'),s=songs[lyI];if(!q)return;R.innerHTML='<p class="s">Mencari…</p>';
+ try{const l=(await lrcSearch(q)).slice(0,10);window._lr=l;R.innerHTML=l.length?l.map((x,i)=>`<button class="lr" onclick="lyPick(${i})"><b>${ESC(x.trackName||'?')} — ${ESC(x.artistName||'?')}</b>${x.duration?Math.floor(x.duration/60)+':'+String(Math.round(x.duration%60)).padStart(2,'0'):''} · ${x.syncedLyrics?'berwaktu ✓':'tanpa waktu'}${s.dur&&x.duration&&Math.abs(x.duration-s.dur)>4?' · durasi beda':''}</button>`).join(''):'<p class="s">Tidak ditemukan.</p>'}catch(e){R.innerHTML='<p class="s">Pencarian gagal. Cek koneksi internet.</p>'}}
+function lyPick(i){const x=window._lr[i],s=songs[lyI];if(setLy(s,x.syncedLyrics||x.plainLyrics,'LRCLIB'))lyOpen(lyI)}
+function syncLy(){const s=G&&songs[cur],L=$('lyc');if(!s||!s.ly||!$('lyr').checked||G.end){L.style.display='none';lyk='';return}
+ const ls=lyTimes(s),t=ctx.currentTime-G.st;let lo=0,hi=ls.length;while(lo<hi){const m=lo+hi>>1;if(ls[m].t<=t)lo=m+1;else hi=m}const k=lo-1,key=cur+':'+k+':'+!!s.lc;if(key===lyk)return;lyk=key;
+ L.style.display='block';L.classList.toggle('lc',!!s.lc);const g=j=>ls[j]?ESC(ls[j].x):'',e=$('l1');
+ $('l0').innerHTML=g(k-1);e.innerHTML=k>=0?(g(k)||'♪'):'';$('l2').innerHTML=g(k+1);$('l3').innerHTML=g(k+2);e.style.animation='none';void e.offsetWidth;e.style.animation=''}
+setInterval(syncLy,100);
+/* ---------- DUEL JARINGAN (WebRTC, sampai 5 pemain) ---------- */
+const MAXP=5,LOBBY='rr31-lobby',RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const NET={role:null,name:'',srv:'https://ntfy.sh',peers:[],dc:null,pc:null,myId:0,roster:{},opps:{},part:[],my:null,step:'home',code:'',st:'',busy:false,rx:null,have:{},gp:null,pend:null,fab:null,room:'',rc:'',pub:true,list:null,seen:{},ta:'',manual:null,bt:null,lt:0};
+Object.defineProperty(NET,'ok',{get(){return this.role=='host'?this.peers.some(p=>p.ok):!!(this.dc&&this.dc.readyState=='open')}});
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.parse(decodeURIComponent(escape(atob(String(t).trim())))),cn=n=>String(n||'').trim().slice(0,14)||'Pemain',rnd=n=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';for(let i=0;i<n;i++)r+=c[Math.random()*c.length|0];return r};
+const gather=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,4000)});
+function netPC(down){const pc=new RTCPeerConnection(RTC_CFG);pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)&&down)down()};return pc}
+const setStep=x=>{NET.step=x;NET.ta='';NET.st=''};
+/* sinyal online (ntfy) */
+const topicU=t=>NET.srv.replace(/\/+$/,'')+'/'+t;
+async function netPost(t,o){const r=await fetch(topicU(t),{method:'POST',body:JSON.stringify(o)});if(!r.ok)throw r.status==413?'Data sinyal terlalu besar, pakai kode manual':'Server sinyal menolak ('+r.status+')'}
+function netSse(t,f){const es=new EventSource(topicU(t)+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event=='message'&&m.message)f(JSON.parse(m.message))}catch(x){}};return es}
+/* kirim */
+const bcast=(m,ex)=>{const j=JSON.stringify(m);for(const p of NET.peers)if(p.ok&&p!==ex&&p.dc.readyState=='open')p.dc.send(j)};
+const netSend=m=>{if(NET.dc&&NET.dc.readyState=='open')NET.dc.send(JSON.stringify(m))};
+const upd=()=>{renderNet();nsUpd()};
+function nsUpd(){const n=NET.role=='host'?NET.peers.filter(p=>p.ok).length:0;$('ns').textContent=NET.ok?'🌐 Duel jaringan aktif. '+(NET.role=='host'?n+' tamu terhubung. Pilih lagu lalu tekan Main, semua tamu menerima lagunya otomatis':'Tunggu Host memilih lagu'):''}
+function netOpen(){lyI=-1;ctx=ctx||new AC();ctx.resume();$('lp').style.display='flex';renderNet();if(NET.step=='find'&&!NET.list)netFind()}
+function netOff(){try{NET.pc&&NET.pc.close()}catch(e){}for(const p of NET.peers)try{p.pc&&p.pc.close()}catch(e){}if(NET.room&&NET.role=='host')netPost(LOBBY,{t:'closed',r:NET.room}).catch(()=>{});clearInterval(NET.bt);if(NET.es)try{NET.es.close()}catch(e){}NET.es=null;
+ Object.assign(NET,{role:null,peers:[],dc:null,pc:null,myId:0,roster:{},opps:{},part:[],my:null,busy:false,rx:null,gp:null,pend:null,fab:null,room:'',list:null,seen:{},manual:null});setStep('home')}
+function netReset(){const g=G&&G.mode=='net'&&!G.end;netOff();if(g){G.end=true;try{G.src.stop()}catch(e){}ov('<h2>Duel dihentikan</h2><p><button class="g" onclick="toMenu()">Menu</button></p>')}upd()}
+/* Host: peer */
+function newPeer(name){let id=1;while(NET.peers.some(p=>p.id==id))id++;const p={id,name:cn(name),pc:null,dc:null,ok:false,state:'',pct:0};NET.peers.push(p);setTimeout(()=>{if(!p.ok)peerDown(p)},45000);return p}
+function bindPeer(p,dc){dc.binaryType='arraybuffer';dc.onopen=()=>{p.dc=dc;p.ok=true;NET.roster[p.id]=p.name;dc.send(JSON.stringify({t:'hello',id:p.id,r:NET.roster}));bcast({t:'roster',r:NET.roster},p);beacon();upd()};dc.onclose=()=>peerDown(p);dc.onmessage=e=>hostMsg(p,e)}
+function peerDown(p){const i=NET.peers.indexOf(p);if(i<0)return;NET.peers.splice(i,1);try{p.pc&&p.pc.close()}catch(e){}const was=p.ok;p.ok=false;delete NET.roster[p.id];
+ if(was){bcast({t:'pl',id:p.id});bcast({t:'roster',r:NET.roster});NET.opps[p.id]=Object.assign(NET.opps[p.id]||{},{left:1});beacon()}
+ if(!NET.peers.length)NET.manual=null;hostCheckGo();netResult();upd()}
+function hostMsg(p,e){if(typeof e.data!='string')return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+ switch(m.t){case 'name':p.name=cn(m.name);NET.roster[p.id]=p.name;bcast({t:'roster',r:NET.roster});upd();break;
+  case 'st':{const o=Object.assign(NET.opps[p.id]||{},m.s);NET.opps[p.id]=o;bcast({t:'ps',id:p.id,s:m.s},p);break}
+  case 'fin':NET.opps[p.id]=Object.assign(NET.opps[p.id]||{},{fin:m.r});bcast({t:'pf',id:p.id,r:m.r},p);netResult();break;
+  case 'need':hostSendFile(p);break;case 'ready':p.state='ready';hostCheckGo();break;case 'fail':p.state='fail';hostCheckGo();break}}
+async function hostOffer(m){if(NET.seen[m.gid])return;NET.seen[m.gid]=1;if(NET.peers.length>=MAXP-1){netPost(NET.room,{t:'full',gid:m.gid}).catch(()=>{});return}
+ const p=newPeer(m.name);try{const pc=p.pc=netPC(()=>peerDown(p));pc.ondatachannel=e=>bindPeer(p,e.channel);await pc.setRemoteDescription({type:'offer',sdp:m.sdp});await pc.setLocalDescription(await pc.createAnswer());await gather(pc);await netPost(NET.room,{t:'answer',gid:m.gid,sdp:pc.localDescription.sdp})}catch(e){peerDown(p)}}
+function beacon(){if(!NET.room||!NET.pub||NET.role!='host')return;netPost(LOBBY,{t:'open',r:NET.room,n:NET.name,c:1+NET.peers.filter(p=>p.ok).length}).catch(()=>{})}
+async function netHostOnline(){ctx=ctx||new AC();ctx.resume();NET.name=cn(NET.name);NET.role='host';NET.roster={0:NET.name};NET.room=rnd(5);setStep('host');NET.st='Membuka ruangan…';upd();
+ try{NET.es=netSse(NET.room,m=>{if(m.t=='offer')hostOffer(m)});await new Promise((r,j)=>{NET.es.onopen=r;setTimeout(()=>j('Tidak bisa terhubung ke server sinyal (butuh internet)'),8000)});NET.st='';beacon();clearInterval(NET.bt);NET.bt=setInterval(beacon,180000)}
+ catch(e){const m=typeof e=='string'?e:'Gagal membuka ruangan';netOff();NET.st=m}upd()}
+function netHostManual(){ctx=ctx||new AC();ctx.resume();NET.name=cn(NET.name);NET.role='host';NET.roster={0:NET.name};NET.room='';setStep('host');upd()}
+async function netAddManual(){if(NET.peers.length>=MAXP-1){NET.st='Pemain sudah penuh';upd();return}const p=newPeer('Tamu');const pc=p.pc=netPC(()=>peerDown(p)),dc=pc.createDataChannel('rr');bindPeer(p,dc);NET.manual={p,code:''};upd();
+ try{await pc.setLocalDescription(await pc.createOffer());await gather(pc);NET.manual.code=enc({type:pc.localDescription.type,sdp:pc.localDescription.sdp})}catch(e){NET.st='Gagal membuat kode'}upd()}
+async function netHostFinish(){const m=NET.manual;if(!m)return;try{await m.p.pc.setRemoteDescription(dec($('nai').value));NET.ta='';NET.manual=null;NET.st='Menyambungkan…'}catch(e){NET.st='Kode jawaban tidak valid'}upd()}
+/* Tamu */
+function setDCg(dc){dc.binaryType='arraybuffer';dc.onopen=()=>{NET.dc=dc;NET.role='guest';setStep('done');upd()};dc.onclose=netDown;dc.onmessage=netMsg}
+function netDown(){if(NET.role!='guest')return;const was=NET.busy||NET.rx||NET.gp;const g=G&&G.mode=='net'&&!G.end;netOff();NET.st='Koneksi terputus';if(g){G.end=true;try{G.src.stop()}catch(e){}ov('<h2>Koneksi terputus</h2><p><button class="g" onclick="toMenu()">Menu</button></p>')}else if(was)ov('');upd()}
+async function netJoin(room){room=String(room||'').trim().toUpperCase();if(!room)return;ctx=ctx||new AC();ctx.resume();NET.name=cn(NET.name);NET.st='Menyambungkan…';renderNet();const gid=rnd(8);let es;
+ try{const pc=NET.pc=netPC(()=>netDown()),dc=pc.createDataChannel('rr');setDCg(dc);
+  const ans=new Promise((res,rej)=>{es=netSse(room,m=>{if(m.gid!==gid)return;if(m.t=='answer')res(m);else if(m.t=='full')rej('Ruangan penuh')});setTimeout(()=>rej('Host tidak merespons'),30000)});ans.catch(()=>{});
+  await new Promise((r,j)=>{es.onopen=r;setTimeout(()=>j('Tidak bisa terhubung ke server sinyal (butuh internet)'),8000)});
+  await pc.setLocalDescription(await pc.createOffer());await gather(pc);await netPost(room,{t:'offer',gid,name:NET.name,sdp:pc.localDescription.sdp});
+  const a=await ans;await pc.setRemoteDescription({type:'answer',sdp:a.sdp});NET.st='Menyambungkan…'}
+ catch(e){NET.st=typeof e=='string'?e:'Gagal terhubung';try{NET.pc&&NET.pc.close()}catch(x){}NET.pc=null}finally{if(es)es.close()}renderNet()}
+async function netFind(){NET.list='load';NET.st='';renderNet();try{const r=await fetch(topicU(LOBBY)+'/json?poll=1&since=10m');if(!r.ok)throw 0;const rooms={};for(const ln of(await r.text()).split('\n')){if(!ln.trim())continue;try{const m=JSON.parse(ln);if(m.event!='message')continue;const b=JSON.parse(m.message);rooms[b.r]={...b,time:m.time}}catch(x){}}
+ const now=Date.now()/1000;NET.list=Object.values(rooms).filter(b=>b.t=='open'&&now-b.time<480&&b.c<MAXP).sort((a,b)=>b.time-a.time)}catch(e){NET.list=null;NET.st='Tidak bisa mencari (butuh internet)'}renderNet()}
+async function netGuestMake(){try{const off=dec($('nai').value),pc=NET.pc=netPC(()=>netDown());pc.ondatachannel=e=>setDCg(e.channel);await pc.setRemoteDescription(off);await pc.setLocalDescription(await pc.createAnswer());setStep('g2');NET.code='';renderNet();await gather(pc);NET.code=enc({type:pc.localDescription.type,sdp:pc.localDescription.sdp})}catch(e){NET.st='Kode Host tidak valid'}renderNet()}
+/* UI */
+function renderNet(){if($('lp').style.display!='flex'||lyI!==-1)return;const ta=$('nai');if(ta)NET.ta=ta.value;const c=$('lpc'),cl='<div class="r"><button class="g" onclick="lyClose()">Tutup</button></div>',st=NET.st?`<p class="s">${ESC(NET.st)}</p>`:'',
+ cp=`<button onclick="netCopy('nco')">Salin kode</button>`,nm=`<input type="text" maxlength="14" placeholder="Nama kamu" value="${ESC(NET.name)}" oninput="NET.name=this.value">`;let h='<h3>Duel jaringan</h3>';
+ if(NET.role=='host'){const ps=[NET.name||'Kamu (Host)',...NET.peers.map(p=>p.name+(p.ok?'':' (menyambung…)'))];
+  h+=`${NET.room?`<p class="s">Kode ruangan: <b style="font-size:22px;letter-spacing:3px;color:#ffb020">${NET.room}</b><br>${NET.pub?'Tampil di daftar Cari Host.':'Tidak tampil di daftar, bagikan kodenya.'}</p>`:'<p class="s">Mode manual (tanpa internet).</p>'}<p class="s"><b>Pemain (${NET.peers.filter(p=>p.ok).length+1}/${MAXP})</b><br>${ps.map(ESC).join('<br>')}</p>${st}`;
+  if(NET.manual)h+=`<p class="s">Kirim kode ini ke calon Tamu${NET.manual.code?'':' (menyiapkan…)'}:</p>${NET.manual.code?`<textarea id="nco" readonly>${NET.manual.code}</textarea><div class="r">${cp}</div>`:''}<p class="s">Tempel kode jawaban dari Tamu:</p><textarea id="nai"></textarea><div class="r"><button onclick="netHostFinish()">Sambungkan</button></div>`;
+  h+=`<div class="r"><button onclick="netAddManual()">+ Tamu via kode manual</button><button class="g" onclick="netReset()">Tutup ruangan</button></div>`+(NET.ok?'<p class="s">Tutup panel ini, pilih lagu di daftar, lalu tekan Main.</p>':'')+cl}
+ else if(NET.step=='done'&&NET.ok)h+=`<p class="s">Terhubung ✓ ke Host. Pemain: ${Object.values(NET.roster).map(ESC).join(', ')||'-'}.<br>Tunggu Host memilih lagu.</p><div class="r"><button class="g" onclick="netReset()">Putuskan</button></div>`+cl;
+ else if(NET.step=='find')h+=`${nm}<p class="s">Host yang sedang membuka ruangan:</p>${NET.list=='load'?'<p class="s">Mencari…</p>':(NET.list||[]).length?NET.list.map(b=>`<button class="lr" onclick="netJoin('${ESC(b.r)}')"><b>${ESC(cn(b.n))}</b>${b.c}/${MAXP} pemain · kode ${ESC(b.r)}</button>`).join(''):(NET.list?'<p class="s">Belum ada Host. Minta temanmu membuka ruangan.</p>':'')}${st}<div class="r"><button onclick="netFind()">Cari ulang</button></div><p class="s">Atau masukkan kode ruangan:</p><div class="r"><input type="text" id="nrc" maxlength="6" placeholder="Kode" value="${ESC(NET.rc)}" oninput="NET.rc=this.value"><button onclick="netJoin(NET.rc)">Gabung</button></div><div class="r"><button class="g" onclick="setStep('home');renderNet()">Kembali</button></div>`;
+ else if(NET.step=='g1')h+=`<p class="s">Tempel kode dari Host:</p><textarea id="nai"></textarea><div class="r"><button onclick="netGuestMake()">Buat jawaban</button><button class="g" onclick="netReset()">Kembali</button></div>${st}`;
+ else if(NET.step=='g2')h+=`<p class="s">Kirim kode jawaban ini ke Host, lalu tunggu tersambung.</p>${NET.code?`<textarea id="nco" readonly>${NET.code}</textarea><div class="r">${cp}</div>`:'<p class="s">Menyiapkan kode…</p>'}<div class="r"><button class="g" onclick="netReset()">Batal</button></div>${st}`;
+ else h+=`<p class="s">Sampai 5 pemain di Wi-Fi yang sama atau lewat internet. Bluetooth tidak didukung browser. Cari Host dan ruangan online memakai server sinyal publik, jadi butuh internet. Tanpa internet, pakai kode manual.</p>${nm}${st}<div class="r"><button onclick="netHostOnline()">Jadi Host</button><button onclick="setStep('find');netFind()">Cari Host</button></div><label><input type="checkbox" ${NET.pub?'checked':''} onchange="NET.pub=this.checked"> Tampilkan ruanganku di daftar Cari Host</label><p class="s">Tanpa internet:</p><div class="r"><button class="g" onclick="netHostManual()">Host manual</button><button class="g" onclick="NET.name=cn(NET.name);setStep('g1');renderNet()">Tamu manual</button></div><details><summary class="s">Lanjutan</summary><p class="s">Server sinyal (ntfy):</p><input type="text" value="${ESC(NET.srv)}" onchange="NET.srv=this.value.trim()||'https://ntfy.sh'"></details>`+cl;
+ c.innerHTML=h;const t2=$('nai');if(t2)t2.value=NET.ta}
+function netCopy(id){const t=$(id);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}}
+/* blob biner */
+async function sendBlob(dc,k,ab,prog){const CH=16384;dc.send(JSON.stringify({t:'b',k,len:ab.byteLength}));dc.bufferedAmountLowThreshold=262144;let last=-1;
+ for(let o=0;o<ab.byteLength;o+=CH){if(dc.readyState!='open')return false;if(dc.bufferedAmount>1048576)await new Promise(r=>dc.addEventListener('bufferedamountlow',r,{once:true}));dc.send(ab.slice(o,o+CH));const q=Math.floor(Math.min(1,(o+CH)/ab.byteLength)*20);if(prog&&q!==last){last=q;prog(q*5)}}
+ dc.send(JSON.stringify({t:'e'}));return true}
+const cancelB='<p><button class="g" onclick="netCancel()">Batal</button></p>';
+function netCancel(){NET.busy=false;NET.pend=null;bcast({t:'cancel'});ov('')}
+/* Host: mulai lagu */
+function hostStat(){if(!NET.busy||!NET.pend)return;const lb={wait:'menunggu',send:'mengirim ',wait2:'menganalisis',ready:'siap ✓',fail:'gagal'};
+ ov('<h2>Menyiapkan duel…</h2>'+NET.pend.ps.map(p=>`<p>${ESC(p.name)}: ${lb[p.state]||'menunggu'}${p.state=='send'?p.pct+'%':''}</p>`).join('')+cancelB)}
+async function netHostStart(i){const s=songs[i];if(!s||!s.A||NET.busy)return;if(s.file.size>150e6){alert('File lebih dari 150 MB, terlalu besar untuk dikirim lewat jaringan');return}
+ const ps=NET.peers.filter(p=>p.ok);if(!ps.length)return;NET.busy=true;
+ const lv=+$('d').value,notes=gen(s.A,lv,$('in').value,$('ho').checked,+$('sv').value),ft=$('ft').checked,key=s.file.name+'|'+s.file.size;
+ NET.pend={i,lv,notes,ft,key,ps};ps.forEach(p=>{p.state='wait';p.pct=0});hostStat();
+ const nb=new TextEncoder().encode(JSON.stringify(notes)).buffer,meta={t:'song',key,name:s.name,fname:s.file.name,mime:s.file.type,lv,ft,ly:s.ly?{sync:s.ly.sync,lines:s.ly.lines}:null,lc:!!s.lc};
+ await Promise.all(ps.map(p=>{p.dc.send(JSON.stringify(meta));return sendBlob(p.dc,'n',nb)}))}
+async function hostSendFile(p){if(!NET.busy||!NET.pend||!NET.pend.ps.includes(p))return;const s=songs[NET.pend.i];if(!s)return;p.state='send';p.pct=0;hostStat();
+ if(!NET.fab||NET.fab.key!==NET.pend.key)NET.fab={key:NET.pend.key,ab:await s.file.arrayBuffer()};
+ let t0=0;await sendBlob(p.dc,'f',NET.fab.ab,q=>{p.pct=q;const n=performance.now();if(n-t0>300){t0=n;hostStat()}});p.state='wait2';hostStat()}
+function hostCheckGo(){if(!NET.busy||!NET.pend)return;const ps=NET.pend.ps.filter(p=>p.ok);if(ps.some(p=>p.state!='ready'&&p.state!='fail')){hostStat();return}
+ const pl=ps.filter(p=>p.state=='ready'),P=NET.pend;NET.busy=false;if(!pl.length){ov('<h2>Tidak ada Tamu yang siap</h2><p><button class="g" onclick="ov(\'\')">Tutup</button></p>');return}
+ NET.part=[0,...pl.map(p=>p.id)];for(const p of pl)p.dc.send(JSON.stringify({t:'go',part:NET.part}));play(P.i,1,{lv:P.lv,notes:P.notes,ft:P.ft})}
+/* Tamu: terima lagu */
+function guestSong(m){NET.gp=m;NET.gp.notes=null;ov('<h2>Duel dari Host</h2><p>Menerima data…</p>')}
+function netBin(ab){const r=NET.rx;if(!r)return;r.parts.push(ab);r.got+=ab.byteLength;if(r.k=='f'){const p=Math.floor(r.got/r.len*100);if(p!==r.p){r.p=p;ov('<h2>Menerima lagu dari Host…</h2><p>'+p+'%</p>')}}}
+function finishBlob(){const r=NET.rx;NET.rx=null;if(!r||!NET.gp)return;const blob=new Blob(r.parts),gp=NET.gp;
+ if(r.k=='n'){blob.text().then(t=>{gp.notes=JSON.parse(t);const sg=NET.have[gp.key];if(sg&&songs.includes(sg))guestWait(sg);else netSend({t:'need'})})}
+ else if(r.k=='f'){const sg=addSong(new File([blob],gp.fname,{type:gp.mime}));NET.have[gp.key]=sg;rl();guestWait(sg)}}
+function guestWait(sg){const gp=NET.gp;if(gp.ly){sg.ly={sync:gp.ly.sync,lines:gp.ly.lines};sg.ls='Lirik dari Host';sg.lc=gp.lc;rl()}
+ ov('<h2>Menganalisis lagu…</h2><p>Mohon tunggu</p>');const t0=Date.now(),iv=setInterval(()=>{if(NET.gp!==gp||!NET.ok){clearInterval(iv);return}
+  if(sg.A){clearInterval(iv);gp.ready=true;netSend({t:'ready'});ov('<h2>Siap</h2><p>Menunggu Host memulai…</p>')}
+  else if(!songs.includes(sg)||/tidak bisa dibaca|tidak didukung/.test(sg.st)||Date.now()-t0>180000){clearInterval(iv);netSend({t:'fail'});ov('<h2>Gagal menyiapkan lagu</h2><p><button class="g" onclick="ov(\'\')">Tutup</button></p>')}},300)}
+function guestGo(m){const gp=NET.gp;if(!gp||!gp.ready)return;const i=songs.indexOf(NET.have[gp.key]);if(i<0)return;NET.part=m.part||[];play(i,1,{lv:gp.lv,notes:gp.notes,ft:gp.ft})}
+function netMsg(e){if(typeof e.data!='string')return netBin(e.data);let m;try{m=JSON.parse(e.data)}catch(er){return}
+ switch(m.t){case 'hello':NET.myId=m.id;NET.roster=m.r;netSend({t:'name',name:NET.name});upd();break;
+  case 'roster':NET.roster=m.r;upd();break;
+  case 'ps':NET.opps[m.id]=Object.assign(NET.opps[m.id]||{},m.s);break;
+  case 'pf':NET.opps[m.id]=Object.assign(NET.opps[m.id]||{},{fin:m.r});netResult();break;
+  case 'pl':NET.opps[m.id]=Object.assign(NET.opps[m.id]||{},{left:1});netResult();break;
+  case 'song':guestSong(m);break;case 'cancel':NET.gp=null;NET.rx=null;ov('');break;
+  case 'b':NET.rx={k:m.k,len:m.len,got:0,parts:[],p:-1};break;case 'e':finishBlob();break;case 'go':guestGo(m);break}}
+/* permainan */
+function netGameStart(){NET.my=null;NET.opps={}}
+function netStat(){const q=G.P[0],j=q.hit+q.ms,s={sc:Math.round(q.sc),cb:q.cb,pc:j?Math.round(q.hit/j*100):100,mx:q.mx,m:Math.max(0,Math.min(100,Math.round(q.m))),f:q.fail?1:0};
+ if(NET.role=='host')bcast({t:'ps',id:0,s});else netSend({t:'st',s})}
+function netFin(r){NET.my=r;if(NET.role=='host')bcast({t:'pf',id:0,r});else netSend({t:'fin',r});netResult()}
+function netRow(){const rows=NET.part.filter(id=>id!==NET.myId).map(id=>({id,o:NET.opps[id]||{},n:NET.roster[id]||'Pemain'})).sort((a,b)=>(b.o.sc||0)-(a.o.sc||0));
+ return rows.map((r,i)=>`<div class="sr" style="${i?'':'border-top:1px solid #3a3a66;margin-top:6px;padding-top:6px'}"><b>${ESC(r.n)} ${r.o.sc||0}</b><span>${r.o.cb||0} combo · ${r.o.pc==null?100:r.o.pc}%${r.o.left?' · KELUAR':r.o.fin?' · SELESAI':r.o.f?' · GAGAL':''}</span></div>`).join('')}
+function netResult(){if(!G||G.mode!='net'||!G.end||!NET.my)return;const all=NET.part.map(id=>{const me=id===NET.myId;return{id,me,n:me?'Kamu':NET.roster[id]||'Pemain',r:me?NET.my:(NET.opps[id]||{}).fin,left:(NET.opps[id]||{}).left}}).filter(x=>x.r||!x.left);
+ const done=all.filter(x=>x.r).sort((a,b)=>b.r.sc-a.r.sc),wait=all.filter(x=>!x.r),line=(x,i)=>`<p${x.me?' style="color:#ffb020"':''}><b>${i+1}. ${ESC(x.n)}</b>: skor ${x.r.sc}, akurasi ${x.r.pc}%, combo maks ${x.r.mx}${x.r.f?', gagal':''}</p>`;
+ const mn='<button class="g" onclick="toMenu()">Menu</button>',bt=NET.role=='host'?'<p><button onclick="play(cur)">Ulangi</button> <button onclick="nextSong()">Lagu berikutnya</button> '+mn+'</p>':'<p class="s">Menunggu Host memilih lagu berikutnya…</p><p>'+mn+'</p>';
+ let t='Selesai';if(!wait.length){const top=done[0],tie=done[1]&&done[1].r.sc==top.r.sc;t=done.length<2?'Selesai':tie?'Seri!':top.me?'Kamu menang!':ESC(top.n)+' menang'}
+ ov(`<h2>${t}</h2>${done.map(line).join('')}${wait.length?`<p class="s">Menunggu ${wait.length} pemain selesai…</p>`:''}${bt}`)}
 </script></body></html>
